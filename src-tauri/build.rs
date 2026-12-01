@@ -7,6 +7,7 @@ fn main() {
             "phx_open",
             "phx_http",
             "phx_open_settings",
+            "phx_zoom",
             "phx_get_config",
             "phx_save_config",
             "phx_restart",

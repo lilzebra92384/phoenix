@@ -46,6 +46,13 @@ async fn phx_http(req: http::HttpReq) -> Result<http::HttpResp, String> {
         .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+fn phx_zoom(app: AppHandle, level: f64) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_zoom(level.clamp(0.5, 2.0));
+    }
+}
+
 // async so the new window isn't created on a blocked thread (Windows quirk)
 #[tauri::command]
 async fn phx_open_settings(app: AppHandle) {
@@ -203,6 +210,7 @@ fn main() {
             phx_open,
             phx_http,
             phx_open_settings,
+            phx_zoom,
             phx_get_config,
             phx_save_config,
             phx_restart
@@ -220,7 +228,6 @@ fn main() {
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(940.0, 560.0)
                 .decorations(!cfg.mac_titlebar)
-                .zoom_hotkeys_enabled(true) // Ctrl+= / Ctrl+- / Ctrl+0, Ctrl+scroll
                 .initialization_script(&init)
                 .build()?;
             load_discord(&win);

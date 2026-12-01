@@ -19,6 +19,33 @@
       ? document.addEventListener("DOMContentLoaded", fn, { once: true })
       : fn();
 
+  // ---------- zoom: Ctrl+= / Ctrl+- / Ctrl+0 and Ctrl+scroll ----------
+  // Discord removes window.localStorage later, so keep a reference now.
+  const store = (() => { try { return window.localStorage; } catch { return null; } })();
+  let zoom = parseFloat((store && store.getItem("phx-zoom")) || "1") || 1;
+  const setZoom = (z) => {
+    zoom = Math.min(2, Math.max(0.5, Math.round(z * 10) / 10));
+    try { store && store.setItem("phx-zoom", String(zoom)); } catch {}
+    invoke("phx_zoom", { level: zoom }).catch(() => {});
+  };
+  window.addEventListener("keydown", (e) => {
+    if (!e.ctrlKey || e.altKey || e.metaKey) return;
+    let next = null;
+    if (e.code === "Equal" || e.code === "NumpadAdd" || e.key === "+" || e.key === "=") next = zoom + 0.1;
+    else if (e.code === "Minus" || e.code === "NumpadSubtract" || e.key === "-") next = zoom - 0.1;
+    else if (e.code === "Digit0" || e.code === "Numpad0") next = 1;
+    if (next === null) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    setZoom(next);
+  }, true);
+  window.addEventListener("wheel", (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    setZoom(zoom + (e.deltaY < 0 ? 0.1 : -0.1));
+  }, { capture: true, passive: false });
+  if (zoom !== 1) setTimeout(() => setZoom(zoom), 300);
+
   // ---------- GM_xmlhttpRequest for the client mod ----------
   window.__PHX_GM_XHR__ = function (d) {
     let aborted = false;

@@ -21,6 +21,7 @@
     "allow-phx-notify",
     "allow-phx-open",
     "allow-phx-http",
-    "allow-phx-open-settings"
+    "allow-phx-open-settings",
+    "allow-phx-zoom"
   ]
 }
