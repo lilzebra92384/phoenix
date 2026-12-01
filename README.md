@@ -5,6 +5,7 @@ A lightweight Discord client written in Rust (Tauri). It runs the real Discord i
 - **Vencord built in.** It's downloaded on first launch and kept up to date in the background (Equicord or your own build also work).
 - **A dark macOS-style theme.** Graphite greys, a blue accent, the system font, rounded menus and traffic-light window buttons.
 - **Debloat.** Nitro, Shop, Quests, the gift button, "Download Apps" / "Discover" and upsell banners are hidden.
+- **Ctrl+= / Ctrl+- / Ctrl+0 zoom**, like the normal app.
 - **Real Windows notifications**, a tray icon (closing the window hides it to the tray), one instance only, and window size/position remembered between launches.
 - **Links open in your normal browser.**
 
@@ -30,7 +31,7 @@ Building on your own PC instead: install Rust (rustup.rs) and the MSVC Build Too
 
 ## Settings
 
-Click the grey ⚙ dot next to the traffic lights, or use **Phoenix Settings…** in the tray menu. From there you can change the taskbar icon color or pick your own icon file, turn the theme / title bar / debloat on or off, and switch between Vencord, Equicord, or your own build.
+Click the grey ⚙ dot next to the traffic lights, or use **Phoenix Settings…** in the tray menu. From there you can turn the theme / title bar / debloat on or off, and switch between Vencord, Equicord, or your own build.
 
 Everything is also stored in a plain file:
 

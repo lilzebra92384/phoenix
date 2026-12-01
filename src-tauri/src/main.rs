@@ -2,13 +2,11 @@
 
 mod config;
 mod http;
-mod icon;
 mod modloader;
 
 use config::Config;
 use std::sync::Mutex;
 use tauri::{
-    image::Image,
     menu::{Menu, MenuItem},
     tray::TrayIconBuilder,
     AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
@@ -69,7 +67,6 @@ fn phx_save_config(
     cfg: Config,
 ) -> Result<(), String> {
     config::save(&app, &cfg)?;
-    apply_icon(&app, &cfg);
     if let Ok(mut c) = state.lock() {
         *c = cfg;
     }
@@ -104,21 +101,6 @@ fn open_settings(app: &AppHandle) {
         .resizable(false)
         .theme(Some(tauri::Theme::Dark))
         .build();
-}
-
-fn owned(img: &Image<'_>) -> Image<'static> {
-    Image::new_owned(img.rgba().to_vec(), img.width(), img.height())
-}
-
-fn apply_icon(app: &AppHandle, cfg: &Config) {
-    let img = icon::build(cfg).or_else(|| app.default_window_icon().map(owned));
-    let Some(img) = img else { return };
-    if let Some(w) = app.get_webview_window("main") {
-        let _ = w.set_icon(img.clone());
-    }
-    if let Some(t) = app.tray_by_id(TRAY_ID) {
-        let _ = t.set_icon(Some(img));
-    }
 }
 
 fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> String {
@@ -238,6 +220,7 @@ fn main() {
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(940.0, 560.0)
                 .decorations(!cfg.mac_titlebar)
+                .zoom_hotkeys_enabled(true) // Ctrl+= / Ctrl+- / Ctrl+0, Ctrl+scroll
                 .initialization_script(&init)
                 .build()?;
             load_discord(&win);
@@ -258,11 +241,10 @@ fn main() {
                     _ => {}
                 });
             if let Some(icon) = app.default_window_icon() {
-                tray = tray.icon(owned(icon));
+                tray = tray.icon(icon.clone());
             }
             tray.build(app)?;
 
-            apply_icon(&handle, &cfg);
             app.manage::<SharedConfig>(Mutex::new(cfg));
             Ok(())
         })

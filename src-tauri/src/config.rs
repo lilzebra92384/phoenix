@@ -23,10 +23,6 @@ pub struct Config {
     pub native_notifications: bool,
     /// Closing the window hides it to the tray instead of quitting.
     pub close_to_tray: bool,
-    /// Taskbar/tray icon color as "#rrggbb". Empty = default orange.
-    pub icon_color: String,
-    /// Use any .png / .ico file as the taskbar/tray icon instead.
-    pub custom_icon_path: String,
 }
 
 impl Default for Config {
@@ -40,8 +36,6 @@ impl Default for Config {
             mac_titlebar: true,
             native_notifications: true,
             close_to_tray: true,
-            icon_color: String::new(),
-            custom_icon_path: String::new(),
         }
     }
 }
