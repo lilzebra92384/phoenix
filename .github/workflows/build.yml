@@ -1,0 +1,43 @@
+# Builds Phoenix-setup.exe on GitHub's Windows machines every time you upload
+# changes. Download it from the repo's "Releases" section (right side of the page).
+name: Build Phoenix
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build installer
+        run: cargo tauri build
+
+      - name: Rename installer
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName Phoenix-setup.exe
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Phoenix (build ${{ github.run_number }})
+          body: Download **Phoenix-setup.exe** below and run it.
+          files: Phoenix-setup.exe

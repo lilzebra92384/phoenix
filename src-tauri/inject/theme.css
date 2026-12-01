@@ -1,0 +1,160 @@
+
+/* ================= Phoenix: dark macOS-style theme =================
+   Graphite greys + system blue accent + system font.
+   Tweak the --phx-* values at the top to change the whole look. */
+
+:root,
+.theme-dark,
+.theme-darker,
+.theme-midnight,
+.visual-refresh.theme-dark,
+.visual-refresh.theme-darker,
+.visual-refresh.theme-midnight {
+  --phx-bg-0: #0d0d0e;   /* server rail / deepest */
+  --phx-bg-1: #161618;   /* sidebars */
+  --phx-bg-2: #1c1c1e;   /* chat */
+  --phx-bg-3: #2c2c2e;   /* inputs, cards */
+  --phx-float: #242426;  /* menus, popouts */
+  --phx-line: rgba(255, 255, 255, 0.07);
+  --phx-text: #f2f2f7;
+  --phx-text-2: #c7c7cc;
+  --phx-text-3: #8e8e93;
+  --phx-accent: #0a84ff;
+  --phx-accent-hover: #0077ed;
+  --phx-accent-active: #006adb;
+  --phx-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+
+  /* fonts */
+  --font-primary: var(--phx-font);
+  --font-display: var(--phx-font);
+  --font-headline: var(--phx-font);
+
+  /* backgrounds (classic names) */
+  --background-primary: var(--phx-bg-2);
+  --background-secondary: var(--phx-bg-1);
+  --background-secondary-alt: var(--phx-bg-1);
+  --background-tertiary: var(--phx-bg-0);
+  --background-floating: var(--phx-float);
+  --background-nested-floating: var(--phx-float);
+  --background-modifier-hover: rgba(255, 255, 255, 0.05);
+  --background-modifier-active: rgba(255, 255, 255, 0.08);
+  --background-modifier-selected: rgba(255, 255, 255, 0.1);
+  --background-modifier-accent: var(--phx-line);
+  --background-message-hover: rgba(255, 255, 255, 0.025);
+  --channeltextarea-background: var(--phx-bg-3);
+  --input-background: var(--phx-bg-3);
+  --modal-background: #1f1f21;
+  --modal-footer-background: #19191b;
+  --home-background: var(--phx-bg-2);
+
+  /* backgrounds (visual refresh names) */
+  --background-base-lowest: var(--phx-bg-0);
+  --background-base-lower: var(--phx-bg-1);
+  --background-base-low: var(--phx-bg-1);
+  --background-surface-high: var(--phx-float);
+  --background-surface-higher: #2a2a2c;
+  --background-surface-highest: #303033;
+  --chat-background-default: var(--phx-bg-2);
+  --bg-base-primary: var(--phx-bg-2);
+  --bg-base-secondary: var(--phx-bg-1);
+  --bg-base-tertiary: var(--phx-bg-0);
+  --bg-surface-raised: var(--phx-float);
+  --bg-surface-overlay: var(--phx-float);
+  --border-subtle: var(--phx-line);
+  --border-faint: var(--phx-line);
+  --border-normal: rgba(255, 255, 255, 0.1);
+
+  /* text */
+  --text-normal: var(--phx-text);
+  --text-default: var(--phx-text);
+  --text-strong: #ffffff;
+  --header-primary: #ffffff;
+  --header-secondary: var(--phx-text-2);
+  --text-muted: var(--phx-text-3);
+  --text-subtle: var(--phx-text-3);
+  --channels-default: var(--phx-text-3);
+  --interactive-normal: var(--phx-text-2);
+  --interactive-hover: var(--phx-text);
+  --interactive-active: #ffffff;
+  --interactive-muted: #48484a;
+  --text-link: #64a8ff;
+
+  /* accent */
+  --brand-500: var(--phx-accent);
+  --brand-560: var(--phx-accent-hover);
+  --brand-600: var(--phx-accent-active);
+  --brand-experiment: var(--phx-accent);
+  --brand-experiment-560: var(--phx-accent-hover);
+  --brand-experiment-600: var(--phx-accent-active);
+  --control-brand-foreground: var(--phx-accent);
+  --control-brand-foreground-new: var(--phx-accent);
+  --button-filled-brand-background: var(--phx-accent);
+  --button-filled-brand-background-hover: var(--phx-accent-hover);
+  --button-filled-brand-background-active: var(--phx-accent-active);
+  --mention-foreground: #8cc2ff;
+  --mention-background: rgba(10, 132, 255, 0.16);
+  --info-mention-background: rgba(10, 132, 255, 0.08);
+
+  /* scrollbars */
+  --scrollbar-thin-thumb: rgba(255, 255, 255, 0.16);
+  --scrollbar-thin-track: transparent;
+  --scrollbar-auto-thumb: rgba(255, 255, 255, 0.16);
+  --scrollbar-auto-track: transparent;
+}
+
+/* system font everywhere except code */
+body, input, textarea, button, select {
+  font-family: var(--phx-font);
+  -webkit-font-smoothing: antialiased;
+}
+code, pre, kbd, [class*="codeBlock"], [class*="inlineCode"] {
+  font-family: "SF Mono", "JetBrains Mono", "Cascadia Code", Consolas, monospace !important;
+}
+
+/* thin, rounded mac-style scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border: 3px solid transparent !important;
+  background-clip: padding-box !important;
+  border-radius: 10px !important;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.28) !important; }
+::-webkit-scrollbar-track { background: transparent !important; }
+
+/* rounded, slightly translucent menus & popouts with real depth */
+[role="menu"],
+[class*="popout_"],
+[class*="autocomplete_"] {
+  border-radius: 10px !important;
+  border: 1px solid var(--phx-line) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.6) !important;
+}
+[role="menu"] {
+  background: rgba(36, 36, 38, 0.86) !important;
+  backdrop-filter: blur(24px) saturate(160%);
+}
+[role="menu"] [role="menuitem"] { border-radius: 6px !important; }
+
+/* sheet-style modals */
+[role="dialog"][class*="root_"] {
+  border-radius: 14px !important;
+  border: 1px solid var(--phx-line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* pill-shaped message box */
+[class*="channelTextArea_"] [class*="scrollableContainer_"],
+[class*="channelTextArea_"] > [class*="inner_"] {
+  border-radius: 12px !important;
+}
+
+/* softer tooltips */
+[class*="tooltip_"] { border-radius: 7px !important; }
+
+/* calmer selected-channel highlight (mac sidebar style) */
+[class*="modeSelected_"] [class*="link_"],
+[class*="selected_"] > [class*="interactive_"] {
+  background: rgba(255, 255, 255, 0.09) !important;
+}

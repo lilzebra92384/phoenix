@@ -1,0 +1,45 @@
+
+/* ================= Phoenix: debloat =================
+   Discord's class names change often; these target links / labels instead
+   where possible. Delete a rule if it ever hides something you want. */
+
+/* DM sidebar: Nitro, Shop, Quests */
+li:has(a[href="/store"]),
+li:has(a[href="/shop"]),
+li:has(a[href="/quest-home"]),
+li:has(a[href^="/discovery/quests"]),
+a[href="/store"],
+a[href="/shop"],
+a[href="/quest-home"] {
+  display: none !important;
+}
+
+/* Server rail: "Download Apps" and "Discover" buttons */
+[data-list-item-id="guildsnav___app-download-button"],
+[class*="listItem_"]:has([data-list-item-id="guildsnav___app-download-button"]),
+[data-list-item-id="guildsnav___guild-discover-button"],
+[class*="listItem_"]:has([data-list-item-id="guildsnav___guild-discover-button"]) {
+  display: none !important;
+}
+
+/* Chat bar: gift button */
+button[aria-label="Send a gift"],
+[class*="buttons_"] > :has(> button[aria-label="Send a gift"]) {
+  display: none !important;
+}
+
+/* "Get the desktop app" style notice bars on web */
+[class*="notice_"]:has(a[href*="/download"]),
+[class*="notice_"]:has(a[href*="discord.com/download"]) {
+  display: none !important;
+}
+
+/* Nitro / Quest upsells sprinkled around pickers and panels */
+[class*="premiumPromo"],
+[class*="nitroUpsell"],
+[class*="upsellContainer"],
+[class*="questPromo"],
+[class*="questsEntry"],
+[class*="giftCodeContainer"] ~ [class*="upsell"] {
+  display: none !important;
+}

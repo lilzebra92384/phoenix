@@ -1,0 +1,192 @@
+// Phoenix shell — runs before Discord's own code on every page load.
+(() => {
+  if (window.__PHX_SHELL__) return;
+  window.__PHX_SHELL__ = true;
+  if (!/(^|\.)discord\.com$/.test(location.hostname)) return;
+
+  const cfg = window.__PHX__ || {};
+  const tauri = () => window.__TAURI__;
+  const invoke = (cmd, args) => {
+    const t = tauri();
+    return t && t.core ? t.core.invoke(cmd, args) : Promise.reject(new Error("tauri not ready"));
+  };
+  const win = () => {
+    const t = tauri();
+    return t && t.window ? t.window.getCurrentWindow() : null;
+  };
+  const onReady = (fn) =>
+    document.readyState === "loading"
+      ? document.addEventListener("DOMContentLoaded", fn, { once: true })
+      : fn();
+
+  // ---------- first run: switch on your usual plugins ----------
+  // Only when no Vencord settings exist yet; never touches existing settings.
+  if (cfg.modLoaded && Array.isArray(cfg.defaultPlugins) && cfg.defaultPlugins.length) {
+    try {
+      const KEY = "VencordSettings";
+      if (!localStorage.getItem(KEY)) {
+        const plugins = {};
+        for (const name of cfg.defaultPlugins) plugins[name] = { enabled: true };
+        localStorage.setItem(KEY, JSON.stringify({ plugins }));
+      }
+    } catch {}
+  }
+
+  // ---------- GM_xmlhttpRequest for the client mod ----------
+  window.__PHX_GM_XHR__ = function (d) {
+    let aborted = false;
+    const req = {
+      method: d.method || "GET",
+      url: new URL(String(d.url), location.href).href,
+      headers: d.headers || {},
+      body: d.data == null ? null : typeof d.data === "string" ? d.data : JSON.stringify(d.data),
+    };
+    invoke("phx_http", { req })
+      .then((r) => {
+        if (aborted) return;
+        const bin = atob(r.body_b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        let text;
+        const getText = () => (text ??= new TextDecoder().decode(bytes));
+        let response;
+        switch (d.responseType) {
+          case "arraybuffer": response = bytes.buffer; break;
+          case "blob": response = new Blob([bytes], { type: r.content_type || "" }); break;
+          case "json": try { response = JSON.parse(getText()); } catch { response = null; } break;
+          default: response = getText();
+        }
+        const res = {
+          status: r.status,
+          statusText: r.status_text,
+          responseHeaders: r.headers,
+          finalUrl: r.final_url,
+          readyState: 4,
+          response,
+          get responseText() { return getText(); },
+        };
+        d.onload && d.onload(res);
+        d.onloadend && d.onloadend(res);
+      })
+      .catch((err) => {
+        if (aborted) return;
+        const res = { status: 0, statusText: String(err), error: String(err), readyState: 4,
+                      responseHeaders: "", response: null, responseText: "" };
+        d.onerror && d.onerror(res);
+        d.onloadend && d.onloadend(res);
+      });
+    return { abort() { aborted = true; d.onabort && d.onabort({}); } };
+  };
+
+  // ---------- native Windows notifications ----------
+  if (cfg.nativeNotifications) {
+    function PhxNotification(title, opts = {}) {
+      this.title = String(title);
+      this.body = opts.body ? String(opts.body) : "";
+      this.onclick = this.onclose = this.onerror = this.onshow = null;
+      invoke("phx_notify", { title: this.title, body: this.body }).catch(() => {});
+    }
+    PhxNotification.permission = "granted";
+    PhxNotification.requestPermission = (cb) => { cb && cb("granted"); return Promise.resolve("granted"); };
+    PhxNotification.prototype.close = function () {};
+    PhxNotification.prototype.addEventListener = function () {};
+    PhxNotification.prototype.removeEventListener = function () {};
+    try {
+      Object.defineProperty(window, "Notification", { value: PhxNotification, configurable: true, writable: true });
+    } catch {}
+  }
+
+  // ---------- links open in your real browser ----------
+  const isDiscordHost = (h) =>
+    /(^|\.)(discord\.com|discordapp\.com|discord\.gg|discord\.new|discordapp\.net|discord\.media)$/.test(h);
+
+  const nativeOpen = window.open.bind(window);
+  window.open = function (url, target, features) {
+    try {
+      const u = new URL(String(url), location.href);
+      if (/^https?:$/.test(u.protocol) && !(isDiscordHost(u.hostname) && target === "_self")) {
+        invoke("phx_open", { url: u.href }).catch(() => {});
+        return null;
+      }
+    } catch {}
+    return nativeOpen(url, target, features);
+  };
+
+  // Bubble phase: Discord's own handlers (internal navigation, "leaving Discord"
+  // warning) run first; we only catch clicks it didn't handle.
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0) return;
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    let u;
+    try { u = new URL(a.href, location.href); } catch { return; }
+    if (!/^https?:$/.test(u.protocol)) return;
+    const external = !isDiscordHost(u.hostname);
+    if (external || a.target === "_blank") {
+      e.preventDefault();
+      invoke("phx_open", { url: u.href }).catch(() => {});
+    }
+  });
+
+  // ---------- styles + macOS title bar ----------
+  onReady(() => {
+    if (cfg.css) {
+      const s = document.createElement("style");
+      s.id = "phoenix-css";
+      s.textContent = cfg.css;
+      document.head.appendChild(s);
+    }
+    if (cfg.titlebar) buildTitlebar();
+  });
+
+  function buildTitlebar() {
+    document.documentElement.classList.add("phx-frameless");
+
+    const lights = document.createElement("div");
+    lights.id = "phx-lights";
+    lights.innerHTML =
+      '<button class="phx-l phx-close" aria-label="Close" tabindex="-1"></button>' +
+      '<button class="phx-l phx-min" aria-label="Minimize" tabindex="-1"></button>' +
+      '<button class="phx-l phx-max" aria-label="Zoom" tabindex="-1"></button>';
+    document.body.appendChild(lights);
+
+    lights.querySelector(".phx-close").addEventListener("click", () => win()?.close());
+    lights.querySelector(".phx-min").addEventListener("click", () => win()?.minimize());
+    lights.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
+
+    const setFocus = (f) => document.documentElement.classList.toggle("phx-blurred", !f);
+    window.addEventListener("focus", () => setFocus(true));
+    window.addEventListener("blur", () => setFocus(false));
+
+    // If Discord's layout has no top bar (server list reaches the very top),
+    // nudge the server list down so the lights don't sit on the Home button.
+    let checks = 0;
+    const probe = setInterval(() => {
+      if (++checks > 60) return clearInterval(probe);
+      const under = document.elementsFromPoint(38, 17).find((el) => !lights.contains(el));
+      if (!under || under === document.documentElement || under === document.body) return;
+      const inRail = under.closest('nav[aria-label*="erver"], [class*="guilds_"]');
+      document.documentElement.classList.toggle("phx-no-topbar", !!inRail);
+      clearInterval(probe);
+    }, 1000);
+
+    // Drag the window from any empty spot in Discord's top bar.
+    const DRAG_ZONE = 34;
+    const INTERACTIVE =
+      'button, a, input, textarea, select, [role="button"], [role="tab"], [role="link"], ' +
+      '[role="textbox"], [role="menuitem"], [contenteditable="true"], [class*="clickable"], ' +
+      '[class*="search"], [class*="iconWrapper"], #phx-lights';
+    document.addEventListener(
+      "mousedown",
+      (e) => {
+        if (e.button !== 0 || e.clientY > DRAG_ZONE) return;
+        if (e.target.closest && e.target.closest(INTERACTIVE)) return;
+        if (document.querySelector('[class*="layerContainer"] [role="dialog"]')) return;
+        e.preventDefault();
+        if (e.detail === 2) win()?.toggleMaximize();
+        else win()?.startDragging();
+      },
+      true
+    );
+  }
+})();

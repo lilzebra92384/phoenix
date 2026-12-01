@@ -1,0 +1,47 @@
+
+/* ================= Phoenix: macOS traffic lights ================= */
+#phx-lights {
+  position: fixed;
+  top: 11px;
+  left: 14px;
+  z-index: 2147483647;
+  display: flex;
+  gap: 8px;
+  -webkit-app-region: no-drag;
+}
+.phx-l {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: default;
+  position: relative;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.12s ease;
+}
+.phx-close { background: #ff5f57; }
+.phx-min   { background: #febc2e; }
+.phx-max   { background: #28c840; }
+
+html.phx-blurred #phx-lights:not(:hover) .phx-l { background: #3a3a3c; }
+
+.phx-l::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 9px/1 -apple-system, "Segoe UI", system-ui, sans-serif;
+  color: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+}
+.phx-close::after { content: "\00d7"; font-size: 11px; }
+.phx-min::after   { content: "\2212"; }
+.phx-max::after   { content: "+"; font-size: 10px; }
+#phx-lights:hover .phx-l::after { opacity: 1; }
+
+/* Layout with no top bar: push the server list below the lights */
+html.phx-no-topbar nav[aria-label*="erver"],
+html.phx-no-topbar [class*="guilds_"] {
+  padding-top: 26px !important;
+}
