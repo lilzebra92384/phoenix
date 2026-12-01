@@ -2,9 +2,14 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "discord-remote",
   "description": "What discord.com is allowed to do inside Phoenix: window controls, notifications, opening links, and the userscript HTTP bridge. Nothing else.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "remote": {
-    "urls": ["https://discord.com/*", "https://*.discord.com/*"]
+    "urls": [
+      "https://discord.com/*",
+      "https://*.discord.com/*"
+    ]
   },
   "permissions": [
     "core:default",
@@ -15,6 +20,7 @@
     "core:window:allow-is-maximized",
     "allow-phx-notify",
     "allow-phx-open",
-    "allow-phx-http"
+    "allow-phx-http",
+    "allow-phx-open-settings"
   ]
 }

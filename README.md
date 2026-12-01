@@ -30,6 +30,10 @@ Building on your own PC instead: install Rust (rustup.rs) and the MSVC Build Too
 
 ## Settings
 
+Click the grey ⚙ dot next to the traffic lights, or use **Phoenix Settings…** in the tray menu. From there you can change the taskbar icon color or pick your own icon file, turn the theme / title bar / debloat on or off, and switch between Vencord, Equicord, or your own build.
+
+Everything is also stored in a plain file:
+
 After the first launch, edit `%APPDATA%\dev.frewd.phoenix\config.json`, then restart Phoenix (Quit from the tray first):
 
 ```json
@@ -41,8 +45,7 @@ After the first launch, edit `%APPDATA%\dev.frewd.phoenix\config.json`, then res
   "debloat": true,                // hide Nitro/Shop/Quests/etc.
   "mac_titlebar": true,           // traffic lights; false = normal Windows title bar
   "native_notifications": true,
-  "close_to_tray": true,
-  "default_plugins": ["CallTimer", "..."]   // turned on at first launch only
+  "close_to_tray": true
 }
 ```
 
@@ -50,7 +53,7 @@ After the first launch, edit `%APPDATA%\dev.frewd.phoenix\config.json`, then res
 
 ## Your Vencord plugins & settings
 
-- **Built-in Vencord plugins** are all included. Phoenix is a separate install, so your current settings don't carry over automatically. To copy them:
+- **Built-in Vencord plugins** are all included. Nothing is pre-enabled, so everyone who installs Phoenix starts clean and picks their own. To bring over a setup you already have:
   1. In your current Discord, go to **Settings → Vencord → Backup & Restore → Export**.
   2. In Phoenix, go to **Settings → Vencord → Backup & Restore → Import**.
 - **Custom/third-party plugins** (a `userplugins` folder) need your own Vencord build:

@@ -19,19 +19,6 @@
       ? document.addEventListener("DOMContentLoaded", fn, { once: true })
       : fn();
 
-  // ---------- first run: switch on your usual plugins ----------
-  // Only when no Vencord settings exist yet; never touches existing settings.
-  if (cfg.modLoaded && Array.isArray(cfg.defaultPlugins) && cfg.defaultPlugins.length) {
-    try {
-      const KEY = "VencordSettings";
-      if (!localStorage.getItem(KEY)) {
-        const plugins = {};
-        for (const name of cfg.defaultPlugins) plugins[name] = { enabled: true };
-        localStorage.setItem(KEY, JSON.stringify({ plugins }));
-      }
-    } catch {}
-  }
-
   // ---------- GM_xmlhttpRequest for the client mod ----------
   window.__PHX_GM_XHR__ = function (d) {
     let aborted = false;
@@ -147,12 +134,34 @@
     lights.innerHTML =
       '<button class="phx-l phx-close" aria-label="Close" tabindex="-1"></button>' +
       '<button class="phx-l phx-min" aria-label="Minimize" tabindex="-1"></button>' +
-      '<button class="phx-l phx-max" aria-label="Zoom" tabindex="-1"></button>';
+      '<button class="phx-l phx-max" aria-label="Zoom" tabindex="-1"></button>' +
+      '<button class="phx-l phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1"></button>';
     document.body.appendChild(lights);
 
     lights.querySelector(".phx-close").addEventListener("click", () => win()?.close());
     lights.querySelector(".phx-min").addEventListener("click", () => win()?.minimize());
     lights.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
+    lights.querySelector(".phx-gear").addEventListener("click", () => invoke("phx_open_settings").catch(() => {}));
+
+    // Keep Discord's own top-left buttons (back / forward) clear of the lights.
+    const LIGHTS_END = lights.getBoundingClientRect().right || 100;
+    setInterval(() => {
+      for (const x of [20, 40, 60, 80, 96]) {
+        const hit = document
+          .elementsFromPoint(x, 17)
+          .find((el) => !lights.contains(el) && el.closest && el.closest('button, [role="button"]'));
+        if (!hit) continue;
+        const btn = hit.closest('button, [role="button"]');
+        if (btn.closest('nav, [class*="guilds_"]')) continue; // server list, not the top bar
+        const r = btn.getBoundingClientRect();
+        if (r.top > 40) continue;
+        const box = btn.parentElement;
+        if (!box || box.dataset.phxShift) continue;
+        box.dataset.phxShift = "1";
+        const shift = Math.max(0, LIGHTS_END + 10 - box.getBoundingClientRect().left);
+        box.style.setProperty("margin-left", shift + "px", "important");
+      }
+    }, 1500);
 
     const setFocus = (f) => document.documentElement.classList.toggle("phx-blurred", !f);
     window.addEventListener("focus", () => setFocus(true));

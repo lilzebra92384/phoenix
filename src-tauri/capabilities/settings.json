@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings-window",
+  "description": "The local Phoenix Settings window: read/save config and restart.",
+  "windows": [
+    "settings"
+  ],
+  "permissions": [
+    "core:default",
+    "allow-phx-get-config",
+    "allow-phx-save-config",
+    "allow-phx-restart"
+  ]
+}

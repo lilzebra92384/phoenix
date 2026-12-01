@@ -1,0 +1,208 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Phoenix Settings</title>
+<style>
+  :root {
+    --bg: #1c1c1e; --card: #2c2c2e; --line: rgba(255,255,255,.08);
+    --text: #f2f2f7; --muted: #8e8e93; --accent: #0a84ff;
+    font-family: -apple-system, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 13px; -webkit-user-select: none; user-select: none; }
+  main { padding: 22px 22px 90px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px 4px; font-weight: 600; }
+  .card { background: var(--card); border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row small { display: block; color: var(--muted); margin-top: 2px; font-size: 11.5px; }
+  .icon-row { display: flex; gap: 16px; align-items: center; padding: 14px; border-bottom: 1px solid var(--line); }
+  canvas { width: 64px; height: 64px; border-radius: 14px; flex: none; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .sw.on { border-color: #fff; }
+  input[type=color] { width: 28px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+  input[type=text], select {
+    background: #1c1c1e; color: var(--text); border: 1px solid var(--line); border-radius: 7px;
+    padding: 7px 9px; font: inherit; width: 100%; -webkit-user-select: text; user-select: text;
+  }
+  .stack { flex-direction: column; align-items: stretch; }
+  /* mac switch */
+  .switch { position: relative; width: 38px; height: 22px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #48484a; border-radius: 22px; transition: .18s; cursor: pointer; }
+  .switch span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .18s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .switch input:checked + span { background: #30d158; }
+  .switch input:checked + span::before { transform: translateX(16px); }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 22px; background: rgba(28,28,30,.92); backdrop-filter: blur(16px); border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+  button.btn { border: 0; border-radius: 8px; padding: 8px 14px; font: 600 13px inherit; font-family: inherit; cursor: pointer; color: #fff; background: #3a3a3c; }
+  button.primary { background: var(--accent); }
+  #status { color: var(--muted); margin-left: auto; font-size: 12px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Phoenix</h1>
+  <p class="sub">The icon changes as soon as you save. The other settings apply after a restart.</p>
+
+  <h2>Taskbar icon</h2>
+  <div class="card">
+    <div class="icon-row">
+      <canvas id="preview" width="128" height="128"></canvas>
+      <div>
+        <div class="swatches" id="swatches"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+          <input type="color" id="color"><span style="color:var(--muted)">Custom color</span>
+        </div>
+      </div>
+    </div>
+    <div class="row stack">
+      <div>Use an image file instead<small>Path to any .png or .ico on your PC. Leave empty to use the flame.</small></div>
+      <input type="text" id="custom_icon_path" placeholder="C:\Users\you\Pictures\icon.png" spellcheck="false">
+    </div>
+  </div>
+
+  <h2>Look</h2>
+  <div class="card">
+    <div class="row"><div>macOS theme<small>Graphite colors, system font, rounded menus</small></div><label class="switch"><input type="checkbox" id="theme"><span></span></label></div>
+    <div class="row"><div>Traffic-light title bar<small>Off = normal Windows title bar</small></div><label class="switch"><input type="checkbox" id="mac_titlebar"><span></span></label></div>
+    <div class="row"><div>Debloat<small>Hide Nitro, Shop, Quests, gift button, upsells</small></div><label class="switch"><input type="checkbox" id="debloat"><span></span></label></div>
+  </div>
+
+  <h2>Behavior</h2>
+  <div class="card">
+    <div class="row"><div>Windows notifications</div><label class="switch"><input type="checkbox" id="native_notifications"><span></span></label></div>
+    <div class="row"><div>Close to tray<small>The red button hides Phoenix instead of quitting</small></div><label class="switch"><input type="checkbox" id="close_to_tray"><span></span></label></div>
+  </div>
+
+  <h2>Client mod</h2>
+  <div class="card">
+    <div class="row stack">
+      <select id="client_mod">
+        <option value="vencord">Vencord</option>
+        <option value="equicord">Equicord (Vencord fork, 300+ plugins)</option>
+        <option value="custom">Custom build (your own userplugins)</option>
+        <option value="none">None (plain Discord)</option>
+      </select>
+    </div>
+    <div class="row stack custom-only">
+      <div>Custom build file<small>Path to Vencord.user.js from <code>pnpm buildWeb</code></small></div>
+      <input type="text" id="custom_mod_path" spellcheck="false" placeholder="C:\...\Vencord\dist\Vencord.user.js">
+    </div>
+    <div class="row stack custom-only">
+      <div>…or custom build URL</div>
+      <input type="text" id="custom_mod_url" spellcheck="false" placeholder="https://…/Vencord.user.js">
+    </div>
+  </div>
+</main>
+
+<footer>
+  <button class="btn" id="save">Save</button>
+  <button class="btn primary" id="restart">Save &amp; Restart</button>
+  <span id="status"></span>
+</footer>
+
+<script>
+  const invoke = (c, a) => window.__TAURI__.core.invoke(c, a);
+  const PRESETS = ["", "#5865f2", "#0a84ff", "#30d158", "#ff375f", "#bf5af2", "#ffd60a", "#ffffff"];
+  const DEFAULT_FLAME = "#ff8c1a";
+  const TOGGLES = ["theme", "mac_titlebar", "debloat", "native_notifications", "close_to_tray"];
+  const TEXTS = ["custom_icon_path", "custom_mod_path", "custom_mod_url", "client_mod"];
+  let cfg = {};
+
+  // ----- icon preview (same recolor math as the app) -----
+  const base = new Image();
+  base.src = "icon.png";
+  const canvas = document.getElementById("preview");
+  const ctx = canvas.getContext("2d");
+  function hex(h) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(h || "");
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [n >> 16, (n >> 8) & 255, n & 255];
+  }
+  function drawPreview() {
+    if (!base.complete) return;
+    ctx.clearRect(0, 0, 128, 128);
+    ctx.drawImage(base, 0, 0, 128, 128);
+    const t = hex(cfg.icon_color);
+    if (!t) return;
+    const img = ctx.getImageData(0, 0, 128, 128);
+    const p = img.data;
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      const [r, g, b] = [p[i], p[i + 1], p[i + 2]];
+      const warmth = Math.min(1, Math.max(0, (r - b - 40) / 140));
+      if (!warmth) continue;
+      const shade = 0.6 + 0.4 * Math.min(1, Math.max(0, (g - 60) / 160));
+      const mix = (o, tv) => o + (tv * shade - o) * warmth;
+      p[i] = mix(r, t[0]); p[i + 1] = mix(g, t[1]); p[i + 2] = mix(b, t[2]);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  base.onload = drawPreview;
+
+  // ----- swatches -----
+  const sw = document.getElementById("swatches");
+  const colorInput = document.getElementById("color");
+  function renderSwatches() {
+    sw.innerHTML = "";
+    for (const c of PRESETS) {
+      const b = document.createElement("button");
+      b.className = "sw" + ((cfg.icon_color || "").toLowerCase() === c ? " on" : "");
+      b.style.background = c || DEFAULT_FLAME;
+      b.title = c ? c : "Default (flame orange)";
+      b.onclick = () => setColor(c);
+      sw.appendChild(b);
+    }
+  }
+  function setColor(c) {
+    cfg.icon_color = c;
+    colorInput.value = c || DEFAULT_FLAME;
+    renderSwatches();
+    drawPreview();
+  }
+  colorInput.addEventListener("input", (e) => setColor(e.target.value));
+
+  // ----- form -----
+  const $ = (id) => document.getElementById(id);
+  function syncCustom() {
+    document.querySelectorAll(".custom-only").forEach((el) =>
+      el.classList.toggle("hidden", $("client_mod").value !== "custom"));
+  }
+  $("client_mod").addEventListener("change", syncCustom);
+
+  function readForm() {
+    for (const k of TOGGLES) cfg[k] = $(k).checked;
+    for (const k of TEXTS) cfg[k] = $(k).value.trim();
+    return cfg;
+  }
+  const status = (t) => { $("status").textContent = t; };
+
+  async function save() {
+    try {
+      await invoke("phx_save_config", { cfg: readForm() });
+      status("Saved ✓");
+      return true;
+    } catch (e) {
+      status("Couldn't save: " + e);
+      return false;
+    }
+  }
+  $("save").onclick = save;
+  $("restart").onclick = async () => { if (await save()) invoke("phx_restart"); };
+
+  invoke("phx_get_config").then((c) => {
+    cfg = c;
+    for (const k of TOGGLES) $(k).checked = !!c[k];
+    for (const k of TEXTS) $(k).value = c[k] || "";
+    syncCustom();
+    setColor(c.icon_color || "");
+  });
+</script>
+</body>
+</html>

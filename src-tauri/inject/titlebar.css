@@ -23,8 +23,9 @@
 .phx-close { background: #ff5f57; }
 .phx-min   { background: #febc2e; }
 .phx-max   { background: #28c840; }
+.phx-gear  { background: #48484a; margin-left: 4px; }
 
-html.phx-blurred #phx-lights:not(:hover) .phx-l { background: #3a3a3c; }
+html.phx-blurred #phx-lights:not(:hover) .phx-l:not(.phx-gear) { background: #3a3a3c; }
 
 .phx-l::after {
   position: absolute;
@@ -38,6 +39,7 @@ html.phx-blurred #phx-lights:not(:hover) .phx-l { background: #3a3a3c; }
 .phx-close::after { content: "\00d7"; font-size: 11px; }
 .phx-min::after   { content: "\2212"; }
 .phx-max::after   { content: "+"; font-size: 10px; }
+.phx-gear::after  { content: "\2699"; font-size: 9px; color: rgba(255, 255, 255, 0.85); }
 #phx-lights:hover .phx-l::after { opacity: 1; }
 
 /* Layout with no top bar: push the server list below the lights */
