@@ -170,25 +170,49 @@
     lights.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
     lights.querySelector(".phx-gear").addEventListener("click", () => invoke("phx_open_settings").catch(() => {}));
 
-    // Keep Discord's own top-left buttons (back / forward) clear of the lights.
+    // Keep Discord's top-bar content (back / forward arrows) clear of the lights.
+    // Finds the top bar by its shape, then slides whatever sits under the lights
+    // to the right. Works even when the arrows are disabled.
     const LIGHTS_END = lights.getBoundingClientRect().right || 100;
-    setInterval(() => {
-      for (const x of [20, 40, 60, 80, 96]) {
-        const hit = document
-          .elementsFromPoint(x, 17)
-          .find((el) => !lights.contains(el) && el.closest && el.closest('button, [role="button"]'));
-        if (!hit) continue;
-        const btn = hit.closest('button, [role="button"]');
-        if (btn.closest('nav, [class*="guilds_"]')) continue; // server list, not the top bar
-        const r = btn.getBoundingClientRect();
-        if (r.top > 40) continue;
-        const box = btn.parentElement;
-        if (!box || box.dataset.phxShift) continue;
-        box.dataset.phxShift = "1";
-        const shift = Math.max(0, LIGHTS_END + 10 - box.getBoundingClientRect().left);
-        box.style.setProperty("margin-left", shift + "px", "important");
+    const findTopBar = () => {
+      const start = document
+        .elementsFromPoint(window.innerWidth / 2, 6)
+        .find((el) => !lights.contains(el) && el !== document.body && el !== document.documentElement);
+      for (let el = start; el && el !== document.body; el = el.parentElement) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= 1 && r.height >= 20 && r.height <= 64 && r.width >= window.innerWidth * 0.6) return el;
       }
-    }, 1500);
+      return null;
+    };
+    const clearTopBar = () => {
+      const bar = findTopBar();
+      const items = bar
+        ? bar.querySelectorAll('svg, button, [role="button"]')
+        : document.querySelectorAll('[aria-label="Back"], [aria-label="Forward"]');
+      for (const el of items) {
+        if (lights.contains(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.top > 44 || r.left > LIGHTS_END + 4) continue;
+        if (el.closest('nav, [class*="guilds_"]')) continue; // server list, not the top bar
+        // Move the largest left-side group holding this item, never the whole bar
+        // (so the inbox / help icons on the right stay put).
+        const limit = (bar ? bar.getBoundingClientRect().width : window.innerWidth) * 0.4;
+        let box = el;
+        while (
+          box.parentElement &&
+          box.parentElement !== bar &&
+          box.parentElement !== document.body &&
+          box.parentElement.getBoundingClientRect().width < limit
+        ) box = box.parentElement;
+        const current = parseFloat(box.dataset.phxShift || "0");
+        const extra = LIGHTS_END + 12 - r.left;
+        if (extra <= 0) continue;
+        const shift = current + extra;
+        box.dataset.phxShift = String(shift);
+        box.style.setProperty("transform", `translateX(${shift}px)`, "important");
+      }
+    };
+    setInterval(clearTopBar, 1000);
 
     const setFocus = (f) => document.documentElement.classList.toggle("phx-blurred", !f);
     window.addEventListener("focus", () => setFocus(true));
