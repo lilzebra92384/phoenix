@@ -48,8 +48,8 @@
     <div class="row"><div>macOS colors &amp; font<small>Graphite colors, system font, rounded menus. Off = Discord's normal look</small></div><label class="switch"><input type="checkbox" id="theme"><span></span></label></div>
     <div class="row"><div>Window buttons</div>
       <select id="titlebar_style" style="width:auto">
+        <option value="windows">Discord style (one clean bar)</option>
         <option value="native">Standard Windows title bar</option>
-        <option value="windows">Discord style (buttons inside the window)</option>
       </select></div>
     <div class="row"><div>Debloat<small>Hide Nitro, Shop, Quests, gift button, upsells</small></div><label class="switch"><input type="checkbox" id="debloat"><span></span></label></div>
   </div>
@@ -127,7 +127,7 @@
     cfg = c;
     for (const k of TOGGLES) $(k).checked = !!c[k];
     for (const k of TEXTS) $(k).value = c[k] || "";
-    if (c.titlebar_style !== "windows") $("titlebar_style").value = "native";
+    if (c.titlebar_style !== "native") $("titlebar_style").value = "windows";
     syncCustom();
   });
 </script>

@@ -276,7 +276,6 @@
     const box = document.createElement("div");
     box.id = "phx-controls";
     box.innerHTML =
-      `<button class="phx-w phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1">${ICONS.gear}</button>` +
       `<button class="phx-w phx-min" aria-label="Minimize" tabindex="-1">${ICONS.min}</button>` +
       `<button class="phx-w phx-max" aria-label="Maximize" tabindex="-1">${ICONS.max}</button>` +
       `<button class="phx-w phx-close" aria-label="Close" tabindex="-1">${ICONS.close}</button>`;
@@ -295,7 +294,6 @@
     box.querySelector(".phx-close").addEventListener("click", () => win()?.close());
     box.querySelector(".phx-min").addEventListener("click", () => win()?.minimize());
     box.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
-    box.querySelector(".phx-gear").addEventListener("click", () => invoke("phx_open_settings").catch(() => {}));
 
     const setFocus = (f) => { if (f) delete document.body.dataset.phxBlur; else document.body.dataset.phxBlur = "1"; };
     window.addEventListener("focus", () => setFocus(true));

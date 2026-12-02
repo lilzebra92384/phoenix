@@ -13,9 +13,9 @@
 }
 #phx-controls button { cursor: default; }
 
-/* Slide Discord's inbox/help icons left of our four 38px buttons. */
+/* Slide Discord's inbox/help icons left of our three 38px buttons. */
 body[data-phx="windows"] [data-fullscreen] > [class*="bar_"] > [class*="trailing_"] {
-  transform: translateX(-152px) !important;
+  transform: translateX(-114px) !important;
 }
 
 .phx-w {

@@ -134,7 +134,7 @@ fn create_main(app: &AppHandle, cfg: &Config) -> tauri::Result<()> {
         .title("Phoenix")
         .inner_size(1280.0, 800.0)
         .min_inner_size(940.0, 560.0)
-        .decorations(cfg.titlebar_style != "windows")
+        .decorations(cfg.titlebar_style == "native")
         .theme(Some(tauri::Theme::Dark))
         // Tauri's file-drop handler breaks Discord's own drag & drop
         // (moving servers, dragging files into chat), so turn it off.
@@ -171,7 +171,7 @@ fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> Str
     if cfg.debloat {
         css.push_str(DEBLOAT_CSS);
     }
-    let frameless = cfg.titlebar_style == "windows";
+    let frameless = cfg.titlebar_style != "native";
     let titlebar = if frameless {
         "windows".to_string()
     } else {
