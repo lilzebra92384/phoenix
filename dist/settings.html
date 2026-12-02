@@ -41,12 +41,17 @@
 <body>
 <main>
   <h1>Phoenix</h1>
-  <p class="sub">Changes apply after a restart.</p>
+  <p class="sub">Changes apply after a restart. <span id="ver"></span></p>
 
   <h2>Look</h2>
   <div class="card">
     <div class="row"><div>macOS theme<small>Graphite colors, system font, rounded menus</small></div><label class="switch"><input type="checkbox" id="theme"><span></span></label></div>
-    <div class="row"><div>Traffic-light title bar<small>Off = normal Windows title bar</small></div><label class="switch"><input type="checkbox" id="mac_titlebar"><span></span></label></div>
+    <div class="row"><div>Window buttons</div>
+      <select id="titlebar_style" style="width:auto">
+        <option value="mac">macOS (left)</option>
+        <option value="windows">Windows / Discord (right)</option>
+        <option value="native">Standard Windows title bar</option>
+      </select></div>
     <div class="row"><div>Debloat<small>Hide Nitro, Shop, Quests, gift button, upsells</small></div><label class="switch"><input type="checkbox" id="debloat"><span></span></label></div>
   </div>
 
@@ -85,8 +90,8 @@
 
 <script>
   const invoke = (c, a) => window.__TAURI__.core.invoke(c, a);
-  const TOGGLES = ["theme", "mac_titlebar", "debloat", "native_notifications", "close_to_tray"];
-  const TEXTS = ["custom_mod_path", "custom_mod_url", "client_mod"];
+  const TOGGLES = ["theme", "debloat", "native_notifications", "close_to_tray"];
+  const TEXTS = ["titlebar_style", "custom_mod_path", "custom_mod_url", "client_mod"];
   let cfg = {};
 
   // ----- form -----
@@ -117,10 +122,13 @@
   $("save").onclick = save;
   $("restart").onclick = async () => { if (await save()) invoke("phx_restart"); };
 
+  window.__TAURI__.app?.getVersion?.().then((v) => { $("ver").textContent = "· Phoenix v" + v; }).catch(() => {});
+
   invoke("phx_get_config").then((c) => {
     cfg = c;
     for (const k of TOGGLES) $(k).checked = !!c[k];
     for (const k of TEXTS) $(k).value = c[k] || "";
+    if (!c.titlebar_style) $("titlebar_style").value = "mac";
     syncCustom();
   });
 </script>

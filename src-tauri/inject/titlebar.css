@@ -1,13 +1,26 @@
 
-/* ================= Phoenix: macOS traffic lights ================= */
-#phx-lights {
+/* ================= Phoenix: frameless title bar =================
+   Discord's top bar has a left section (leading_) and a right section
+   (trailing_). We pad the side our buttons sit on, the same way Vencord's
+   webPWA plugin makes room for window controls. */
+
+#phx-controls {
   position: fixed;
-  top: 11px;
-  left: 14px;
+  top: 0;
   z-index: 2147483647;
   display: flex;
+  align-items: center;
+  height: var(--custom-app-top-bar-height, 32px);
+}
+#phx-controls button { cursor: default; }
+
+/* ---------- macOS style: traffic lights on the left ---------- */
+html.phx-style-mac [data-fullscreen] > [class*="bar_"] [class*="leading_"] {
+  padding-left: 98px !important;
+}
+.phx-style-mac #phx-controls {
+  left: 14px;
   gap: 8px;
-  -webkit-app-region: no-drag;
 }
 .phx-l {
   width: 12px;
@@ -15,17 +28,16 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  cursor: default;
   position: relative;
   box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
   transition: background-color 0.12s ease;
 }
-.phx-close { background: #ff5f57; }
-.phx-min   { background: #febc2e; }
-.phx-max   { background: #28c840; }
-.phx-gear  { background: #48484a; margin-left: 4px; }
+.phx-l.phx-close { background: #ff5f57; }
+.phx-l.phx-min   { background: #febc2e; }
+.phx-l.phx-max   { background: #28c840; }
+.phx-l.phx-gear  { background: #48484a; margin-left: 4px; }
 
-html.phx-blurred #phx-lights:not(:hover) .phx-l:not(.phx-gear) { background: #3a3a3c; }
+html.phx-blurred #phx-controls:not(:hover) .phx-l:not(.phx-gear) { background: #3a3a3c; }
 
 .phx-l::after {
   position: absolute;
@@ -36,14 +48,31 @@ html.phx-blurred #phx-lights:not(:hover) .phx-l:not(.phx-gear) { background: #3a
   color: rgba(0, 0, 0, 0.6);
   opacity: 0;
 }
-.phx-close::after { content: "\00d7"; font-size: 11px; }
-.phx-min::after   { content: "\2212"; }
-.phx-max::after   { content: "+"; font-size: 10px; }
-.phx-gear::after  { content: "\2699"; font-size: 9px; color: rgba(255, 255, 255, 0.85); }
-#phx-lights:hover .phx-l::after { opacity: 1; }
+.phx-l.phx-close::after { content: "\00d7"; font-size: 11px; }
+.phx-l.phx-min::after   { content: "\2212"; }
+.phx-l.phx-max::after   { content: "+"; font-size: 10px; }
+.phx-l.phx-gear::after  { content: "\2699"; font-size: 9px; color: rgba(255, 255, 255, 0.85); }
+#phx-controls:hover .phx-l::after { opacity: 1; }
 
-/* Layout with no top bar: push the server list below the lights */
-html.phx-no-topbar nav[aria-label*="erver"],
-html.phx-no-topbar [class*="guilds_"] {
-  padding-top: 26px !important;
+/* ---------- Windows style: Discord-desktop buttons on the right ---------- */
+html.phx-style-windows [data-fullscreen] > [class*="bar_"] [class*="trailing_"] {
+  padding-right: 152px !important;
 }
+.phx-style-windows #phx-controls { right: 0; }
+.phx-w {
+  width: 38px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--interactive-normal, #b5bac1);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+.phx-w:hover {
+  background: var(--background-modifier-hover, rgba(255, 255, 255, 0.06));
+  color: var(--interactive-hover, #fff);
+}
+.phx-w.phx-close:hover { background: #e81123; color: #fff; }
+html.phx-blurred .phx-w { opacity: 0.55; }

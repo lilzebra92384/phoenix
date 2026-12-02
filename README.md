@@ -31,7 +31,7 @@ Building on your own PC instead: install Rust (rustup.rs) and the MSVC Build Too
 
 ## Settings
 
-Click the grey ⚙ dot next to the traffic lights, or use **Phoenix Settings…** in the tray menu. From there you can turn the theme / title bar / debloat on or off, and switch between Vencord, Equicord, or your own build.
+Click the grey ⚙ dot next to the traffic lights, or use **Phoenix Settings…** in the tray menu. From there you can pick macOS or Windows-style window buttons, turn the theme / debloat on or off, and switch between Vencord, Equicord, or your own build.
 
 Everything is also stored in a plain file:
 
@@ -44,7 +44,7 @@ After the first launch, edit `%APPDATA%\dev.frewd.phoenix\config.json`, then res
   "custom_mod_url": "",           // ...or a URL to one
   "theme": true,                  // dark macOS theme
   "debloat": true,                // hide Nitro/Shop/Quests/etc.
-  "mac_titlebar": true,           // traffic lights; false = normal Windows title bar
+  "titlebar_style": "mac",        // "mac" | "windows" (Discord-style) | "native"
   "native_notifications": true,
   "close_to_tray": true
 }

@@ -142,7 +142,17 @@
     }
   });
 
-  // ---------- styles + macOS title bar ----------
+  // ---------- switching Vencord -> Equicord keeps your setup ----------
+  if (cfg.clientMod === "equicord") {
+    try {
+      const ls = window.localStorage;
+      if (!ls.getItem("EquicordSettings") && ls.getItem("VencordSettings")) {
+        ls.setItem("EquicordSettings", ls.getItem("VencordSettings"));
+      }
+    } catch {}
+  }
+
+  // ---------- styles + title bar ----------
   onReady(() => {
     if (cfg.css) {
       const s = document.createElement("style");
@@ -150,96 +160,60 @@
       s.textContent = cfg.css;
       document.head.appendChild(s);
     }
-    if (cfg.titlebar) buildTitlebar();
+    if (cfg.titlebar === "mac" || cfg.titlebar === "windows") buildTitlebar(cfg.titlebar);
   });
 
-  function buildTitlebar() {
-    document.documentElement.classList.add("phx-frameless");
+  const ICONS = {
+    min: '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor" stroke-width="1"/></svg>',
+    max: '<svg width="10" height="10" viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1"/></svg>',
+    close: '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1.1"/></svg>',
+    gear: '<svg width="13" height="13" viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>',
+  };
 
-    const lights = document.createElement("div");
-    lights.id = "phx-lights";
-    lights.innerHTML =
-      '<button class="phx-l phx-close" aria-label="Close" tabindex="-1"></button>' +
-      '<button class="phx-l phx-min" aria-label="Minimize" tabindex="-1"></button>' +
-      '<button class="phx-l phx-max" aria-label="Zoom" tabindex="-1"></button>' +
-      '<button class="phx-l phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1"></button>';
-    document.body.appendChild(lights);
+  function buildTitlebar(style) {
+    const root = document.documentElement;
+    root.classList.add("phx-frameless", style === "mac" ? "phx-style-mac" : "phx-style-windows");
 
-    lights.querySelector(".phx-close").addEventListener("click", () => win()?.close());
-    lights.querySelector(".phx-min").addEventListener("click", () => win()?.minimize());
-    lights.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
-    lights.querySelector(".phx-gear").addEventListener("click", () => invoke("phx_open_settings").catch(() => {}));
+    const box = document.createElement("div");
+    box.id = "phx-controls";
+    if (style === "mac") {
+      box.innerHTML =
+        '<button class="phx-l phx-close" aria-label="Close" tabindex="-1"></button>' +
+        '<button class="phx-l phx-min" aria-label="Minimize" tabindex="-1"></button>' +
+        '<button class="phx-l phx-max" aria-label="Zoom" tabindex="-1"></button>' +
+        '<button class="phx-l phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1"></button>';
+    } else {
+      box.innerHTML =
+        `<button class="phx-w phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1">${ICONS.gear}</button>` +
+        `<button class="phx-w phx-min" aria-label="Minimize" tabindex="-1">${ICONS.min}</button>` +
+        `<button class="phx-w phx-max" aria-label="Maximize" tabindex="-1">${ICONS.max}</button>` +
+        `<button class="phx-w phx-close" aria-label="Close" tabindex="-1">${ICONS.close}</button>`;
+    }
+    document.body.appendChild(box);
 
-    // Keep Discord's top-bar content (back / forward arrows) clear of the lights.
-    // Finds the top bar by its shape, then slides whatever sits under the lights
-    // to the right. Works even when the arrows are disabled.
-    const LIGHTS_END = lights.getBoundingClientRect().right || 100;
-    const findTopBar = () => {
-      const start = document
-        .elementsFromPoint(window.innerWidth / 2, 6)
-        .find((el) => !lights.contains(el) && el !== document.body && el !== document.documentElement);
-      for (let el = start; el && el !== document.body; el = el.parentElement) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= 1 && r.height >= 20 && r.height <= 64 && r.width >= window.innerWidth * 0.6) return el;
-      }
-      return null;
-    };
-    const clearTopBar = () => {
-      const bar = findTopBar();
-      const items = bar
-        ? bar.querySelectorAll('svg, button, [role="button"]')
-        : document.querySelectorAll('[aria-label="Back"], [aria-label="Forward"]');
-      for (const el of items) {
-        if (lights.contains(el)) continue;
-        const r = el.getBoundingClientRect();
-        if (!r.width || r.top > 44 || r.left > LIGHTS_END + 4) continue;
-        if (el.closest('nav, [class*="guilds_"]')) continue; // server list, not the top bar
-        // Move the largest left-side group holding this item, never the whole bar
-        // (so the inbox / help icons on the right stay put).
-        const limit = (bar ? bar.getBoundingClientRect().width : window.innerWidth) * 0.4;
-        let box = el;
-        while (
-          box.parentElement &&
-          box.parentElement !== bar &&
-          box.parentElement !== document.body &&
-          box.parentElement.getBoundingClientRect().width < limit
-        ) box = box.parentElement;
-        const current = parseFloat(box.dataset.phxShift || "0");
-        const extra = LIGHTS_END + 12 - r.left;
-        if (extra <= 0) continue;
-        const shift = current + extra;
-        box.dataset.phxShift = String(shift);
-        box.style.setProperty("transform", `translateX(${shift}px)`, "important");
-      }
-    };
-    setInterval(clearTopBar, 1000);
+    box.querySelector(".phx-close").addEventListener("click", () => win()?.close());
+    box.querySelector(".phx-min").addEventListener("click", () => win()?.minimize());
+    box.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
+    box.querySelector(".phx-gear").addEventListener("click", () => invoke("phx_open_settings").catch(() => {}));
 
-    const setFocus = (f) => document.documentElement.classList.toggle("phx-blurred", !f);
+    const setFocus = (f) => root.classList.toggle("phx-blurred", !f);
     window.addEventListener("focus", () => setFocus(true));
     window.addEventListener("blur", () => setFocus(false));
 
-    // If Discord's layout has no top bar (server list reaches the very top),
-    // nudge the server list down so the lights don't sit on the Home button.
-    let checks = 0;
-    const probe = setInterval(() => {
-      if (++checks > 60) return clearInterval(probe);
-      const under = document.elementsFromPoint(38, 17).find((el) => !lights.contains(el));
-      if (!under || under === document.documentElement || under === document.body) return;
-      const inRail = under.closest('nav[aria-label*="erver"], [class*="guilds_"]');
-      document.documentElement.classList.toggle("phx-no-topbar", !!inRail);
-      clearInterval(probe);
-    }, 1000);
-
     // Drag the window from any empty spot in Discord's top bar.
-    const DRAG_ZONE = 34;
+    const topBarBottom = () => {
+      const bar = document.querySelector('[data-fullscreen] > [class*="bar_"]');
+      const h = bar ? bar.getBoundingClientRect().bottom : 0;
+      return h > 10 && h < 80 ? h : 32;
+    };
     const INTERACTIVE =
       'button, a, input, textarea, select, [role="button"], [role="tab"], [role="link"], ' +
       '[role="textbox"], [role="menuitem"], [contenteditable="true"], [class*="clickable"], ' +
-      '[class*="search"], [class*="iconWrapper"], #phx-lights';
+      '[class*="search"], [class*="iconWrapper"], #phx-controls';
     document.addEventListener(
       "mousedown",
       (e) => {
-        if (e.button !== 0 || e.clientY > DRAG_ZONE) return;
+        if (e.button !== 0 || e.clientY > topBarBottom()) return;
         if (e.target.closest && e.target.closest(INTERACTIVE)) return;
         if (document.querySelector('[class*="layerContainer"] [role="dialog"]')) return;
         e.preventDefault();

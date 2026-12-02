@@ -122,13 +122,19 @@ fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> Str
     if cfg.debloat {
         css.push_str(DEBLOAT_CSS);
     }
-    if cfg.mac_titlebar {
+    let frameless = cfg.titlebar_style != "native";
+    let titlebar = if frameless {
+        cfg.titlebar_style.clone()
+    } else {
+        "native".to_string()
+    };
+    if frameless {
         css.push_str(TITLEBAR_CSS);
     }
 
     let phx = serde_json::json!({
         "css": css,
-        "titlebar": cfg.mac_titlebar,
+        "titlebar": titlebar,
         "nativeNotifications": cfg.native_notifications,
         "clientMod": cfg.client_mod,
         "modLoaded": assets.is_some(),
@@ -227,7 +233,10 @@ fn main() {
                 .title("Phoenix")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(940.0, 560.0)
-                .decorations(!cfg.mac_titlebar)
+                .decorations(cfg.titlebar_style == "native")
+                // Tauri's file-drop handler breaks Discord's own drag & drop
+                // (moving servers, dragging files into chat), so turn it off.
+                .disable_drag_drop_handler()
                 .initialization_script(&init)
                 .build()?;
             load_discord(&win);
