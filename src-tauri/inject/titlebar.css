@@ -10,12 +10,13 @@
   z-index: 2147483647;
   display: flex;
   align-items: center;
-  height: var(--custom-app-top-bar-height, 32px);
+  height: var(--phx-bar-h, var(--custom-app-top-bar-height, 32px));
 }
 #phx-controls button { cursor: default; }
 
 /* ---------- macOS style: traffic lights on the left ---------- */
-html.phx-style-mac [data-fullscreen] > [class*="bar_"] [class*="leading_"] {
+html.phx-style-mac [data-fullscreen] > [class*="bar_"] [class*="leading_"],
+html.phx-style-mac [data-fullscreen] > :is([class^="bar_"], [class*=" bar_"]) > :first-child {
   padding-left: 98px !important;
 }
 .phx-style-mac #phx-controls {
@@ -55,7 +56,8 @@ html.phx-blurred #phx-controls:not(:hover) .phx-l:not(.phx-gear) { background: #
 #phx-controls:hover .phx-l::after { opacity: 1; }
 
 /* ---------- Windows style: Discord-desktop buttons on the right ---------- */
-html.phx-style-windows [data-fullscreen] > [class*="bar_"] [class*="trailing_"] {
+html.phx-style-windows [data-fullscreen] > [class*="bar_"] [class*="trailing_"],
+html.phx-style-windows [data-fullscreen] > :is([class^="bar_"], [class*=" bar_"]) > :last-child {
   padding-right: 152px !important;
 }
 .phx-style-windows #phx-controls { right: 0; }

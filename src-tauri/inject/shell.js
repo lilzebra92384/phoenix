@@ -152,6 +152,96 @@
     } catch {}
   }
 
+  // ---------- safety net: make sure Vencord/Equicord styles are on the page ----------
+  // Their stylesheet lives in a <vencord-root> element that they attach on
+  // DOMContentLoaded. If that ever gets missed, the settings pages render
+  // unstyled (giant icons). Re-attach it, or load the CSS ourselves.
+  const INIT_STATE = document.readyState;
+  const fixModStyles = () => {
+    try {
+      const css = window._vcUserScriptRendererCss;
+      let root = document.querySelector("vencord-root");
+      if (!root && window.VencordStyles) {
+        for (const st of window.VencordStyles.values()) {
+          const r = st && st.dom && st.dom.closest && st.dom.closest("vencord-root");
+          if (r) { root = r; break; }
+        }
+      }
+      if (root && !root.isConnected) document.documentElement.append(root);
+      const core = root && root.querySelector("#vencord-css-core");
+      if (core && !core.textContent && typeof css === "string") core.textContent = css;
+      if ((!root || !root.isConnected) && typeof css === "string" && !document.getElementById("phx-mod-css")) {
+        const s = document.createElement("style");
+        s.id = "phx-mod-css";
+        s.textContent = css;
+        document.head.prepend(s);
+      }
+    } catch {}
+  };
+  if (cfg.modLoaded) {
+    onReady(() => {
+      fixModStyles();
+      let n = 0;
+      const t = setInterval(() => { fixModStyles(); if (++n > 15) clearInterval(t); }, 2000);
+    });
+  }
+
+  // ---------- debug info: Ctrl+Alt+Shift+D ----------
+  const describe = (el) => {
+    if (!el || !el.getBoundingClientRect) return null;
+    const r = el.getBoundingClientRect();
+    return {
+      tag: el.tagName.toLowerCase(),
+      cls: String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || "").slice(0, 90),
+      label: el.getAttribute("aria-label") || undefined,
+      role: el.getAttribute("role") || undefined,
+      rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
+    };
+  };
+  const debugInfo = () => {
+    const info = { phx: cfg.clientMod, titlebar: cfg.titlebar, initState: INIT_STATE, w: innerWidth, h: innerHeight };
+    const root = document.querySelector("vencord-root");
+    info.mod = {
+      vencordRoot: root ? root.isConnected : false,
+      coreCss: (document.querySelector("#vencord-css-core") || {}).textContent?.length || 0,
+      runtimeCss: typeof window._vcUserScriptRendererCss,
+      styles: window.VencordStyles ? window.VencordStyles.size : -1,
+      fallback: !!document.getElementById("phx-mod-css"),
+    };
+    info.points = {};
+    for (const [x, y] of [[20, 10], [45, 20], [70, 20], [95, 20], [120, 20], [70, 40], [innerWidth / 2, 10]]) {
+      info.points[`${Math.round(x)},${y}`] = document.elementsFromPoint(x, y).slice(0, 6).map(describe);
+    }
+    const center = document.elementsFromPoint(innerWidth / 2, 10).find((e) => e.id !== "phx-controls" && !e.closest("#phx-controls"));
+    info.chain = [];
+    for (let e = center, i = 0; e && i < 10; e = e.parentElement, i++) info.chain.push(describe(e));
+    info.fullscreen = [...document.querySelectorAll("[data-fullscreen]")].slice(0, 3).map((e) => ({
+      self: describe(e),
+      kids: [...e.children].slice(0, 6).map((k) => ({ ...describe(k), kids: [...k.children].slice(0, 6).map(describe) })),
+    }));
+    info.backFwd = [...document.querySelectorAll('[aria-label="Back"],[aria-label="Forward"]')].map((e) => ({ ...describe(e), parents: [e.parentElement, e.parentElement?.parentElement].map(describe) }));
+    return JSON.stringify(info);
+  };
+  window.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey && e.altKey && e.shiftKey && e.code === "KeyD")) return;
+    e.preventDefault();
+    const text = debugInfo();
+    document.getElementById("phx-debug")?.remove();
+    const box = document.createElement("div");
+    box.id = "phx-debug";
+    box.style.cssText = "position:fixed;inset:auto 20px 20px auto;width:420px;z-index:2147483647;background:#1c1c1e;color:#f2f2f7;border:1px solid #3a3a3c;border-radius:12px;padding:14px;font:13px system-ui;box-shadow:0 12px 40px rgba(0,0,0,.6)";
+    box.innerHTML = '<div style="font-weight:600;margin-bottom:8px">Phoenix debug info</div><div style="opacity:.7;margin-bottom:8px">Click Copy, then paste it to Claude.</div><textarea readonly style="width:100%;height:120px;background:#0d0d0e;color:#aeaeb2;border:1px solid #3a3a3c;border-radius:8px;font:11px monospace"></textarea><div style="display:flex;gap:8px;margin-top:10px"><button data-a="copy" style="flex:1;padding:8px;border:0;border-radius:8px;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer">Copy</button><button data-a="close" style="padding:8px 14px;border:0;border-radius:8px;background:#3a3a3c;color:#fff;cursor:pointer">Close</button></div>';
+    box.querySelector("textarea").value = text;
+    box.querySelector('[data-a="copy"]').onclick = async (ev) => {
+      const ta = box.querySelector("textarea");
+      ta.select();
+      try { await navigator.clipboard.writeText(text); } catch { document.execCommand("copy"); }
+      ev.target.textContent = "Copied ✓";
+    };
+    box.querySelector('[data-a="close"]').onclick = () => box.remove();
+    document.body.appendChild(box);
+  }, true);
+
   // ---------- styles + title bar ----------
   onReady(() => {
     if (cfg.css) {
@@ -191,6 +281,16 @@
     }
     document.body.appendChild(box);
 
+    // Match Discord's real top-bar height so the buttons sit centered in it.
+    const BAR_SEL = '[data-fullscreen] > [class^="bar_"], [data-fullscreen] > [class*=" bar_"]';
+    const syncBar = () => {
+      const bar = document.querySelector(BAR_SEL);
+      const h = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+      if (h > 10 && h < 80) root.style.setProperty("--phx-bar-h", h + "px");
+    };
+    syncBar();
+    setInterval(syncBar, 2000);
+
     box.querySelector(".phx-close").addEventListener("click", () => win()?.close());
     box.querySelector(".phx-min").addEventListener("click", () => win()?.minimize());
     box.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
@@ -202,7 +302,7 @@
 
     // Drag the window from any empty spot in Discord's top bar.
     const topBarBottom = () => {
-      const bar = document.querySelector('[data-fullscreen] > [class*="bar_"]');
+      const bar = document.querySelector(BAR_SEL);
       const h = bar ? bar.getBoundingClientRect().bottom : 0;
       return h > 10 && h < 80 ? h : 32;
     };
