@@ -25,11 +25,7 @@ pub fn load(app: &AppHandle, cfg: &Config) -> Option<ModAssets> {
             VENCORD_JS.to_string(),
             Some(VENCORD_CSS.to_string()),
         ),
-        "equicord" => (
-            "equicord",
-            EQUICORD_JS.to_string(),
-            Some(EQUICORD_CSS.to_string()),
-        ),
+        "equicord" => ("equicord", EQUICORD_JS.to_string(), None),
         "custom" => {
             let path = cfg.custom_mod_path.trim();
             if !path.is_empty() {
