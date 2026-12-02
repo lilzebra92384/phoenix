@@ -8,10 +8,9 @@ use tauri::{AppHandle, Manager};
 
 const VENCORD_JS: &str = "https://raw.githubusercontent.com/Vencord/builds/main/Vencord.user.js";
 const VENCORD_CSS: &str = "https://raw.githubusercontent.com/Vencord/builds/main/Vencord.user.css";
+// Equicord publishes to a release tagged "latest"; its userscript bundles its own CSS.
 const EQUICORD_JS: &str =
-    "https://github.com/Equicord/Equicord/releases/latest/download/Equicord.user.js";
-const EQUICORD_CSS: &str =
-    "https://github.com/Equicord/Equicord/releases/latest/download/Equicord.user.css";
+    "https://github.com/Equicord/Equicord/releases/download/latest/Equicord.user.js";
 
 pub struct ModAssets {
     pub js: String,
