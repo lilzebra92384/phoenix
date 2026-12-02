@@ -134,7 +134,8 @@ fn create_main(app: &AppHandle, cfg: &Config) -> tauri::Result<()> {
         .title("Phoenix")
         .inner_size(1280.0, 800.0)
         .min_inner_size(940.0, 560.0)
-        .decorations(cfg.titlebar_style == "native")
+        .decorations(cfg.titlebar_style != "windows")
+        .theme(Some(tauri::Theme::Dark))
         // Tauri's file-drop handler breaks Discord's own drag & drop
         // (moving servers, dragging files into chat), so turn it off.
         .disable_drag_drop_handler()
@@ -170,9 +171,9 @@ fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> Str
     if cfg.debloat {
         css.push_str(DEBLOAT_CSS);
     }
-    let frameless = cfg.titlebar_style != "native";
+    let frameless = cfg.titlebar_style == "windows";
     let titlebar = if frameless {
-        cfg.titlebar_style.clone()
+        "windows".to_string()
     } else {
         "native".to_string()
     };
@@ -204,8 +205,11 @@ fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> Str
              var GM_xmlhttpRequest = window.__PHX_GM_XHR__;\n\
              var GM_info = { script: { name: 'Phoenix' }, scriptHandler: 'Phoenix', version: '0.2.0' };\n",
         );
+        // Run it in its own function scope, like userscript managers do, so its
+        // `var Vencord` doesn't block its own Object.defineProperty(window, "Vencord").
+        script.push_str("(function () {\n");
         script.push_str(&a.js);
-        script.push('\n');
+        script.push_str("\n}).call(window);\n");
     }
     script
 }

@@ -258,7 +258,7 @@
       s.textContent = cfg.css;
       document.head.appendChild(s);
     }
-    if (cfg.titlebar === "mac" || cfg.titlebar === "windows") buildTitlebar(cfg.titlebar);
+    if (cfg.titlebar === "windows") buildTitlebar();
   });
 
   const ICONS = {
@@ -268,25 +268,18 @@
     gear: '<svg width="13" height="13" viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>',
   };
 
-  function buildTitlebar(style) {
+  function buildTitlebar() {
     const root = document.documentElement;
-    root.classList.add("phx-frameless", style === "mac" ? "phx-style-mac" : "phx-style-windows");
+    // Discord rewrites <html>'s classes, so mark <body> instead.
+    document.body.dataset.phx = "windows";
 
     const box = document.createElement("div");
     box.id = "phx-controls";
-    if (style === "mac") {
-      box.innerHTML =
-        '<button class="phx-l phx-close" aria-label="Close" tabindex="-1"></button>' +
-        '<button class="phx-l phx-min" aria-label="Minimize" tabindex="-1"></button>' +
-        '<button class="phx-l phx-max" aria-label="Zoom" tabindex="-1"></button>' +
-        '<button class="phx-l phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1"></button>';
-    } else {
-      box.innerHTML =
-        `<button class="phx-w phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1">${ICONS.gear}</button>` +
-        `<button class="phx-w phx-min" aria-label="Minimize" tabindex="-1">${ICONS.min}</button>` +
-        `<button class="phx-w phx-max" aria-label="Maximize" tabindex="-1">${ICONS.max}</button>` +
-        `<button class="phx-w phx-close" aria-label="Close" tabindex="-1">${ICONS.close}</button>`;
-    }
+    box.innerHTML =
+      `<button class="phx-w phx-gear" aria-label="Phoenix Settings" title="Phoenix Settings" tabindex="-1">${ICONS.gear}</button>` +
+      `<button class="phx-w phx-min" aria-label="Minimize" tabindex="-1">${ICONS.min}</button>` +
+      `<button class="phx-w phx-max" aria-label="Maximize" tabindex="-1">${ICONS.max}</button>` +
+      `<button class="phx-w phx-close" aria-label="Close" tabindex="-1">${ICONS.close}</button>`;
     document.body.appendChild(box);
 
     // Match Discord's real top-bar height so the buttons sit centered in it.
@@ -304,7 +297,7 @@
     box.querySelector(".phx-max").addEventListener("click", () => win()?.toggleMaximize());
     box.querySelector(".phx-gear").addEventListener("click", () => invoke("phx_open_settings").catch(() => {}));
 
-    const setFocus = (f) => root.classList.toggle("phx-blurred", !f);
+    const setFocus = (f) => { if (f) delete document.body.dataset.phxBlur; else document.body.dataset.phxBlur = "1"; };
     window.addEventListener("focus", () => setFocus(true));
     window.addEventListener("blur", () => setFocus(false));
 

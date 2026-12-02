@@ -17,8 +17,8 @@ pub struct Config {
     pub theme: bool,
     /// Hide Nitro / Shop / Quests / gift buttons / download prompts.
     pub debloat: bool,
-    /// "mac" = traffic lights on the left, "windows" = Discord-style buttons
-    /// on the right, "native" = the standard Windows title bar.
+    /// "native" = the standard Windows title bar (default),
+    /// "windows" = Discord-desktop-style buttons drawn inside the window.
     pub titlebar_style: String,
     /// Route Discord notifications to real Windows toasts.
     pub native_notifications: bool,
@@ -34,7 +34,7 @@ impl Default for Config {
             custom_mod_url: String::new(),
             theme: true,
             debloat: true,
-            titlebar_style: "mac".into(),
+            titlebar_style: "native".into(),
             native_notifications: true,
             close_to_tray: true,
         }
