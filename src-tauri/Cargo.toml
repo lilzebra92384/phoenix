@@ -1,6 +1,6 @@
 [package]
 name = "phoenix"
-version = "0.4.1"
+version = "0.4.2"
 description = "Lightweight Discord shell with Vencord built in"
 edition = "2021"
 

@@ -5,6 +5,13 @@
   if (!/(^|\.)discord\.com$/.test(location.hostname)) return;
 
   const cfg = window.__PHX__ || {};
+  const ERRORS = [];
+  window.addEventListener("error", (e) => {
+    if (ERRORS.length < 8) ERRORS.push(`${String(e.message).slice(0, 160)} @${String(e.filename || "").split("/").pop()}:${e.lineno}`);
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    if (ERRORS.length < 8) ERRORS.push("promise: " + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).slice(0, 160));
+  });
   const tauri = () => window.__TAURI__;
   const invoke = (cmd, args) => {
     const t = tauri();
@@ -219,7 +226,8 @@
       self: describe(e),
       kids: [...e.children].slice(0, 6).map((k) => ({ ...describe(k), kids: [...k.children].slice(0, 6).map(describe) })),
     }));
-    info.backFwd = [...document.querySelectorAll('[aria-label="Back"],[aria-label="Forward"]')].map((e) => ({ ...describe(e), parents: [e.parentElement, e.parentElement?.parentElement].map(describe) }));
+    info.errors = ERRORS;
+    info.backFwd = [...document.querySelectorAll('[class*="backForwardButtons_"]')].map((e) => ({ ...describe(e), parents: [e.parentElement, e.parentElement?.parentElement].map(describe) }));
     return JSON.stringify(info);
   };
   window.addEventListener("keydown", (e) => {

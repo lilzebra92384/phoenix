@@ -81,8 +81,22 @@ fn phx_save_config(
 }
 
 #[tauri::command]
-fn phx_restart(app: AppHandle) {
-    app.restart();
+async fn phx_restart(app: AppHandle) {
+    let cfg = app
+        .state::<SharedConfig>()
+        .lock()
+        .map(|c| c.clone())
+        .unwrap_or_default();
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.destroy();
+    }
+    for _ in 0..60 {
+        if app.get_webview_window("main").is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    let _ = create_main(&app, &cfg);
 }
 
 // ---------- helpers ----------
@@ -108,6 +122,40 @@ fn open_settings(app: &AppHandle) {
         .resizable(false)
         .theme(Some(tauri::Theme::Dark))
         .build();
+}
+
+/// Builds (or rebuilds) the main Discord window from the current config.
+fn create_main(app: &AppHandle, cfg: &Config) -> tauri::Result<()> {
+    let assets = modloader::load(app, cfg);
+    let init = build_init_script(cfg, assets.as_ref());
+    // Starts on a blank dark page, then switches to Discord once the CSP
+    // bypass is in place.
+    let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("Phoenix")
+        .inner_size(1280.0, 800.0)
+        .min_inner_size(940.0, 560.0)
+        .decorations(cfg.titlebar_style == "native")
+        // Tauri's file-drop handler breaks Discord's own drag & drop
+        // (moving servers, dragging files into chat), so turn it off.
+        .disable_drag_drop_handler()
+        .initialization_script(&init)
+        .build()?;
+    load_discord(&win);
+    Ok(())
+}
+
+/// Vencord/Equicord userscripts keep their stylesheet on the file's very last
+/// line (`_vcUserScriptRendererCss = `...``). If anything stops the script
+/// before that line, the mod runs unstyled. Pull the CSS out so Phoenix can
+/// hand it over up front.
+fn extract_runtime_css(js: &str) -> Option<String> {
+    let marker = "_vcUserScriptRendererCss=`";
+    let start = js.rfind(marker)? + marker.len();
+    let end = js.rfind('`')?;
+    if end <= start {
+        return None;
+    }
+    Some(js[start..end].replace("\\`", "`"))
 }
 
 fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> String {
@@ -145,6 +193,10 @@ fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> Str
     script.push('\n');
 
     if let Some(a) = assets {
+        if let Some(rcss) = extract_runtime_css(&a.js) {
+            let v = serde_json::Value::String(rcss);
+            script.push_str(&format!("window._vcUserScriptRendererCss = {v};\n"));
+        }
         // Userscript environment the mod expects. Must stay top-level so the
         // mod's `var Vencord = ...` becomes a real global.
         script.push_str(
@@ -224,22 +276,7 @@ fn main() {
         .setup(|app| {
             let handle = app.handle().clone();
             let cfg = config::load(&handle);
-            let assets = modloader::load(&handle, &cfg);
-            let init = build_init_script(&cfg, assets.as_ref());
-
-            // Starts on a blank dark page, then switches to Discord once the
-            // CSP bypass is in place.
-            let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("Phoenix")
-                .inner_size(1280.0, 800.0)
-                .min_inner_size(940.0, 560.0)
-                .decorations(cfg.titlebar_style == "native")
-                // Tauri's file-drop handler breaks Discord's own drag & drop
-                // (moving servers, dragging files into chat), so turn it off.
-                .disable_drag_drop_handler()
-                .initialization_script(&init)
-                .build()?;
-            load_discord(&win);
+            create_main(&handle, &cfg)?;
 
             // Tray: Open / Settings / Quit
             let open_i = MenuItem::with_id(app, "open", "Open Phoenix", true, None::<&str>)?;

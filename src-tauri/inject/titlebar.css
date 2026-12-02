@@ -14,10 +14,15 @@
 }
 #phx-controls button { cursor: default; }
 
-/* ---------- macOS style: traffic lights on the left ---------- */
-html.phx-style-mac [data-fullscreen] > [class*="bar_"] [class*="leading_"],
-html.phx-style-mac [data-fullscreen] > :is([class^="bar_"], [class*=" bar_"]) > :first-child {
-  padding-left: 98px !important;
+/* ---------- macOS style: traffic lights on the left ----------
+   Discord's back/forward arrows live in a fixed 72px box
+   (backForwardButtons_) inside the bar's leading_ section. Slide that box
+   past the lights and let it overflow its slot. */
+html.phx-style-mac [data-fullscreen] > [class*="bar_"] > [class*="leading_"] {
+  overflow: visible !important;
+}
+html.phx-style-mac [class*="backForwardButtons_"] {
+  transform: translateX(86px) !important;
 }
 .phx-style-mac #phx-controls {
   left: 14px;
@@ -55,10 +60,11 @@ html.phx-blurred #phx-controls:not(:hover) .phx-l:not(.phx-gear) { background: #
 .phx-l.phx-gear::after  { content: "\2699"; font-size: 9px; color: rgba(255, 255, 255, 0.85); }
 #phx-controls:hover .phx-l::after { opacity: 1; }
 
-/* ---------- Windows style: Discord-desktop buttons on the right ---------- */
-html.phx-style-windows [data-fullscreen] > [class*="bar_"] [class*="trailing_"],
-html.phx-style-windows [data-fullscreen] > :is([class^="bar_"], [class*=" bar_"]) > :last-child {
-  padding-right: 152px !important;
+/* ---------- Windows style: Discord-desktop buttons on the right ----------
+   The inbox/help icons (trailing_) sit at the far right; slide them left of
+   our four 38px buttons. */
+html.phx-style-windows [data-fullscreen] > [class*="bar_"] > [class*="trailing_"] {
+  transform: translateX(-152px) !important;
 }
 .phx-style-windows #phx-controls { right: 0; }
 .phx-w {

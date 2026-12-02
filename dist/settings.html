@@ -41,11 +41,11 @@
 <body>
 <main>
   <h1>Phoenix</h1>
-  <p class="sub">Changes apply after a restart. <span id="ver"></span></p>
+  <p class="sub">Click Save &amp; Apply and Phoenix reloads with your changes. <span id="ver"></span></p>
 
   <h2>Look</h2>
   <div class="card">
-    <div class="row"><div>macOS theme<small>Graphite colors, system font, rounded menus</small></div><label class="switch"><input type="checkbox" id="theme"><span></span></label></div>
+    <div class="row"><div>macOS colors &amp; font<small>Graphite colors, system font, rounded menus. Off = Discord's normal look</small></div><label class="switch"><input type="checkbox" id="theme"><span></span></label></div>
     <div class="row"><div>Window buttons</div>
       <select id="titlebar_style" style="width:auto">
         <option value="mac">macOS (left)</option>
@@ -84,7 +84,7 @@
 
 <footer>
   <button class="btn" id="save">Save</button>
-  <button class="btn primary" id="restart">Save &amp; Restart</button>
+  <button class="btn primary" id="restart">Save &amp; Apply</button>
   <span id="status"></span>
 </footer>
 
@@ -120,7 +120,7 @@
     }
   }
   $("save").onclick = save;
-  $("restart").onclick = async () => { if (await save()) invoke("phx_restart"); };
+  $("restart").onclick = async () => { if (await save()) { status("Applying…"); invoke("phx_restart").then(() => status("Applied ✓")).catch((e) => status("Couldn't apply: " + e)); } };
 
   window.__TAURI__.app?.getVersion?.().then((v) => { $("ver").textContent = "· Phoenix v" + v; }).catch(() => {});
 
