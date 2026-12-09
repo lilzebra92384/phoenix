@@ -53,6 +53,37 @@
   }, { capture: true, passive: false });
   if (zoom !== 1) setTimeout(() => setZoom(zoom), 300);
 
+  // ---------- screen share: retry with simpler settings, log what happens ----------
+  // Discord asks for specific capture settings; if WebView2 refuses them the
+  // share silently never starts. Fall back step by step instead.
+  const SHARE_LOG = [];
+  const md = navigator.mediaDevices;
+  if (md && md.getDisplayMedia) {
+    const nativeGDM = md.getDisplayMedia.bind(md);
+    md.getDisplayMedia = async function (opts = {}) {
+      const tries = [
+        { ...opts, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include" },
+        { video: { frameRate: { ideal: 30 } }, audio: !!opts.audio },
+        { video: true },
+      ];
+      let lastErr;
+      for (const t of tries) {
+        try {
+          const stream = await nativeGDM(t);
+          SHARE_LOG.push("ok: " + JSON.stringify(t).slice(0, 120));
+          return stream;
+        } catch (e) {
+          lastErr = e;
+          SHARE_LOG.push(`${e && e.name}: ${String(e && e.message).slice(0, 100)} | ${JSON.stringify(t).slice(0, 120)}`);
+          // The person cancelled the picker: don't pop it up again.
+          if (e && e.name === "NotAllowedError" && SHARE_LOG.length > 0 && /denied|cancel|dismiss/i.test(String(e.message))) break;
+        }
+      }
+      while (SHARE_LOG.length > 12) SHARE_LOG.shift();
+      throw lastErr;
+    };
+  }
+
   // ---------- optional: show as "desktop" instead of "web" ----------
   // Rewrites the client info in Discord's gateway login (op 2 IDENTIFY) so
   // Discord treats this session as the desktop app. Opt-in only.
@@ -254,6 +285,7 @@
       kids: [...e.children].slice(0, 6).map((k) => ({ ...describe(k), kids: [...k.children].slice(0, 6).map(describe) })),
     }));
     info.errors = ERRORS;
+    info.share = SHARE_LOG;
     info.backFwd = [...document.querySelectorAll('[class*="backForwardButtons_"]')].map((e) => ({ ...describe(e), parents: [e.parentElement, e.parentElement?.parentElement].map(describe) }));
     return JSON.stringify(info);
   };
