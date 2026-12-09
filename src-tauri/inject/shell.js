@@ -53,6 +53,32 @@
   }, { capture: true, passive: false });
   if (zoom !== 1) setTimeout(() => setZoom(zoom), 300);
 
+  // ---------- optional: show as "desktop" instead of "web" ----------
+  // Rewrites the client info in Discord's gateway login (op 2 IDENTIFY) so
+  // Discord treats this session as the desktop app. Opt-in only.
+  if (cfg.spoofDesktop) {
+    const nativeSend = WebSocket.prototype.send;
+    WebSocket.prototype.send = function (data) {
+      try {
+        if (typeof data === "string" && data.indexOf('"op":2') !== -1) {
+          const msg = JSON.parse(data);
+          if (msg && msg.op === 2 && msg.d && msg.d.properties) {
+            Object.assign(msg.d.properties, {
+              os: "Windows",
+              browser: "Discord Client",
+              device: "",
+              release_channel: "stable",
+              os_arch: "x64",
+              app_arch: "x64",
+            });
+            data = JSON.stringify(msg);
+          }
+        }
+      } catch {}
+      return nativeSend.call(this, data);
+    };
+  }
+
   // ---------- GM_xmlhttpRequest for the client mod ----------
   window.__PHX_GM_XHR__ = function (d) {
     let aborted = false;

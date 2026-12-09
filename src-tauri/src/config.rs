@@ -24,6 +24,9 @@ pub struct Config {
     pub native_notifications: bool,
     /// Closing the window hides it to the tray instead of quitting.
     pub close_to_tray: bool,
+    /// Report "desktop" instead of "web" to Discord. Spoofs the client:
+    /// against Discord's terms, can get an account flagged. Off by default.
+    pub spoof_desktop: bool,
 }
 
 impl Default for Config {
@@ -37,6 +40,7 @@ impl Default for Config {
             titlebar_style: "windows".into(),
             native_notifications: true,
             close_to_tray: true,
+            spoof_desktop: false,
         }
     }
 }

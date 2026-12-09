@@ -57,6 +57,7 @@
   <h2>Behavior</h2>
   <div class="card">
     <div class="row"><div>Windows notifications</div><label class="switch"><input type="checkbox" id="native_notifications"><span></span></label></div>
+    <div class="row"><div>Show as desktop<small>Others see you on Discord's desktop app instead of web. This fakes the client, which is against Discord's terms and could get your account flagged.</small></div><label class="switch"><input type="checkbox" id="spoof_desktop"><span></span></label></div>
     <div class="row"><div>Close to tray<small>The red button hides Phoenix instead of quitting</small></div><label class="switch"><input type="checkbox" id="close_to_tray"><span></span></label></div>
   </div>
 
@@ -89,7 +90,7 @@
 
 <script>
   const invoke = (c, a) => window.__TAURI__.core.invoke(c, a);
-  const TOGGLES = ["theme", "debloat", "native_notifications", "close_to_tray"];
+  const TOGGLES = ["theme", "debloat", "native_notifications", "close_to_tray", "spoof_desktop"];
   const TEXTS = ["titlebar_style", "custom_mod_path", "custom_mod_url", "client_mod"];
   let cfg = {};
 

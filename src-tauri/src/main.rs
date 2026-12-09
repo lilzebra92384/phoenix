@@ -185,6 +185,7 @@ fn build_init_script(cfg: &Config, assets: Option<&modloader::ModAssets>) -> Str
         "css": css,
         "titlebar": titlebar,
         "nativeNotifications": cfg.native_notifications,
+        "spoofDesktop": cfg.spoof_desktop,
         "clientMod": cfg.client_mod,
         "modLoaded": assets.is_some(),
     });
