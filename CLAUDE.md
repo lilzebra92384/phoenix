@@ -40,6 +40,11 @@ tray icon, settings window, and Discord-style window buttons inside Discord's ow
   copies the real top-bar DOM above. Rust can't be compiled in the claude.ai sandbox, so CI is the compiler.
 
 ## Open items (as of 2026-12-09)
+- v0.6.0 added: theme select (mac / windows / discord, `inject/theme-windows.css`), launch at startup
+  (tauri-plugin-autostart, `--minimized` starts hidden), "Import from the Discord app" (reads
+  %APPDATA%\{Vencord,Equicord,vesktop,equibop}\settings\settings.json → `pending_import` → localStorage once),
+  screen share capped at 1080p/30fps. All untested on real hardware.
+- frewd also asked about "plugin names" (unclear what; ask).
 - Builds 13–15 (v0.5.2–0.5.4) weren't confirmed; check Actions. v0.5.3 added `tauri-winrt-notification = "0.7"`
   (round avatar toasts), the most likely compile risk.
 - Untested on real Discord: "Show as desktop" toggle, avatar notifications, screen-share fallback.

@@ -45,7 +45,12 @@
 
   <h2>Look</h2>
   <div class="card">
-    <div class="row"><div>macOS colors &amp; font<small>Graphite colors, system font, rounded menus. Off = Discord's normal look</small></div><label class="switch"><input type="checkbox" id="theme"><span></span></label></div>
+    <div class="row"><div>Theme<small>Colors and font inside Discord</small></div>
+      <select id="theme_style" style="width:auto">
+        <option value="mac">macOS (graphite)</option>
+        <option value="windows">Windows 11 (Fluent)</option>
+        <option value="discord">Discord default</option>
+      </select></div>
     <div class="row"><div>Window buttons</div>
       <select id="titlebar_style" style="width:auto">
         <option value="windows">Discord style (one clean bar)</option>
@@ -58,7 +63,13 @@
   <div class="card">
     <div class="row"><div>Windows notifications</div><label class="switch"><input type="checkbox" id="native_notifications"><span></span></label></div>
     <div class="row"><div>Show as desktop<small>Others see you on Discord's desktop app instead of web. This fakes the client, which is against Discord's terms and could get your account flagged.</small></div><label class="switch"><input type="checkbox" id="spoof_desktop"><span></span></label></div>
+    <div class="row"><div>Launch at startup<small>Starts quietly in the tray when you log in to Windows</small></div><label class="switch"><input type="checkbox" id="launch_at_startup"><span></span></label></div>
     <div class="row"><div>Close to tray<small>The red button hides Phoenix instead of quitting</small></div><label class="switch"><input type="checkbox" id="close_to_tray"><span></span></label></div>
+  </div>
+
+  <h2>Plugins</h2>
+  <div class="card">
+    <div class="row"><div>Import from the Discord app<small>Copies your plugins and their settings from Vencord / Equicord in the regular Discord app (or Vesktop). Applies on the next load.</small></div><button class="btn" id="importB" type="button">Import</button></div>
   </div>
 
   <h2>Client mod</h2>
@@ -90,8 +101,8 @@
 
 <script>
   const invoke = (c, a) => window.__TAURI__.core.invoke(c, a);
-  const TOGGLES = ["theme", "debloat", "native_notifications", "close_to_tray", "spoof_desktop"];
-  const TEXTS = ["titlebar_style", "custom_mod_path", "custom_mod_url", "client_mod"];
+  const TOGGLES = ["debloat", "launch_at_startup", "native_notifications", "close_to_tray", "spoof_desktop"];
+  const TEXTS = ["theme_style", "titlebar_style", "custom_mod_path", "custom_mod_url", "client_mod"];
   let cfg = {};
 
   // ----- form -----
@@ -102,7 +113,15 @@
   }
   $("client_mod").addEventListener("change", syncCustom);
 
+  $("importB").onclick = async () => {
+    try {
+      const from = await invoke("phx_import_mod_settings");
+      status(`Found your ${from} settings. Click Save & Apply to load them.`);
+    } catch (e) { status(String(e)); }
+  };
+
   function readForm() {
+    cfg.theme = true;
     for (const k of TOGGLES) cfg[k] = $(k).checked;
     for (const k of TEXTS) cfg[k] = $(k).value.trim();
     return cfg;
@@ -129,6 +148,7 @@
     for (const k of TOGGLES) $(k).checked = !!c[k];
     for (const k of TEXTS) $(k).value = c[k] || "";
     if (c.titlebar_style !== "native") $("titlebar_style").value = "windows";
+    $("theme_style").value = c.theme === false ? "discord" : (c.theme_style || "mac");
     syncCustom();
   });
 </script>

@@ -62,7 +62,19 @@
     const nativeGDM = md.getDisplayMedia.bind(md);
     md.getDisplayMedia = async function (opts = {}) {
       const tries = [
-        { ...opts, selfBrowserSurface: "exclude", surfaceSwitching: "include", systemAudio: "include" },
+        // Capped at 1080p / 30fps so sharing stays light on CPU and GPU.
+        {
+          ...opts,
+          video: {
+            ...(opts.video && typeof opts.video === "object" ? opts.video : {}),
+            width: { max: 1920 },
+            height: { max: 1080 },
+            frameRate: { ideal: 30, max: 30 },
+          },
+          selfBrowserSurface: "exclude",
+          surfaceSwitching: "include",
+          systemAudio: "include",
+        },
         { video: { frameRate: { ideal: 30 } }, audio: !!opts.audio },
         { video: true },
       ];
@@ -206,6 +218,14 @@
       invoke("phx_open", { url: u.href }).catch(() => {});
     }
   });
+
+  // ---------- one-time import of plugins/settings from the Discord app ----------
+  if (typeof cfg.importSettings === "string" && cfg.importSettings) {
+    try {
+      const key = cfg.clientMod === "equicord" ? "EquicordSettings" : "VencordSettings";
+      window.localStorage.setItem(key, cfg.importSettings);
+    } catch {}
+  }
 
   // ---------- switching Vencord -> Equicord keeps your setup ----------
   if (cfg.clientMod === "equicord") {

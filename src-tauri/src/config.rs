@@ -13,8 +13,14 @@ pub struct Config {
     pub custom_mod_path: String,
     /// For "custom": or a URL to a userscript build.
     pub custom_mod_url: String,
-    /// Dark macOS-style theme.
+    /// Legacy on/off for the theme (false = Discord's own look).
     pub theme: bool,
+    /// "mac" | "windows" | "discord" (Discord's own look).
+    pub theme_style: String,
+    /// Start Phoenix (minimized to the tray) when you log in to Windows.
+    pub launch_at_startup: bool,
+    /// Vencord/Equicord settings JSON waiting to be imported on next load.
+    pub pending_import: String,
     /// Hide Nitro / Shop / Quests / gift buttons / download prompts.
     pub debloat: bool,
     /// "windows" = Discord-desktop-style buttons inside Discord's own top bar
@@ -36,6 +42,9 @@ impl Default for Config {
             custom_mod_path: String::new(),
             custom_mod_url: String::new(),
             theme: true,
+            theme_style: "mac".into(),
+            launch_at_startup: false,
+            pending_import: String::new(),
             debloat: true,
             titlebar_style: "windows".into(),
             native_notifications: true,

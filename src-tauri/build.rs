@@ -11,6 +11,7 @@ fn main() {
             "phx_get_config",
             "phx_save_config",
             "phx_restart",
+            "phx_import_mod_settings",
         ]),
     ))
     .expect("failed to run tauri-build");

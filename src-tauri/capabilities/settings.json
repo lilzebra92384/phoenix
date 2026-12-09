@@ -9,6 +9,7 @@
     "core:default",
     "allow-phx-get-config",
     "allow-phx-save-config",
-    "allow-phx-restart"
+    "allow-phx-restart",
+    "allow-phx-import-mod-settings"
   ]
 }
