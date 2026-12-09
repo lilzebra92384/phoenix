@@ -28,8 +28,85 @@ type SharedConfig = Mutex<Config>;
 // ---------- commands callable from the Discord page ----------
 
 #[tauri::command]
-fn phx_notify(app: AppHandle, title: String, body: String) {
-    let _ = app.notification().builder().title(title).body(body).show();
+async fn phx_notify(app: AppHandle, title: String, body: String, icon: Option<String>) {
+    let shown = {
+        let app = app.clone();
+        let (title, body) = (title.clone(), body.clone());
+        tauri::async_runtime::spawn_blocking(move || toast_with_avatar(&app, &title, &body, icon))
+            .await
+            .unwrap_or(false)
+    };
+    if !shown {
+        let _ = app.notification().builder().title(title).body(body).show();
+    }
+}
+
+/// Downloads the sender's avatar (Discord CDN only) into a temp folder so the
+/// toast can show it. Returns the local path.
+fn fetch_avatar(url: &str) -> Option<std::path::PathBuf> {
+    use std::io::Read;
+    let mut u = url::Url::parse(url).ok()?;
+    let host = u.host_str()?.to_string();
+    if u.scheme() != "https"
+        || !(host == "cdn.discordapp.com"
+            || host == "media.discordapp.net"
+            || host == "discord.com")
+    {
+        return None;
+    }
+    // Toasts need PNG/JPG, not WebP; ask the CDN for a small PNG.
+    let path = u.path().replace(".webp", ".png").replace(".gif", ".png");
+    u.set_path(&path);
+    u.set_query(Some("size=128"));
+
+    let dir = std::env::temp_dir().join("phoenix-avatars");
+    std::fs::create_dir_all(&dir).ok()?;
+    let name: String = path
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '.' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let file = dir.join(name);
+    if file.exists() {
+        return Some(file);
+    }
+    let res = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(8))
+        .build()
+        .get(u.as_str())
+        .call()
+        .ok()?;
+    let mut buf = Vec::new();
+    res.into_reader()
+        .take(2 * 1024 * 1024)
+        .read_to_end(&mut buf)
+        .ok()?;
+    std::fs::write(&file, buf).ok()?;
+    Some(file)
+}
+
+#[cfg(windows)]
+fn toast_with_avatar(app: &AppHandle, title: &str, body: &str, icon: Option<String>) -> bool {
+    use tauri_winrt_notification::{IconCrop, Toast};
+    let Some(avatar) = icon.as_deref().and_then(fetch_avatar) else {
+        return false;
+    };
+    Toast::new(&app.config().identifier)
+        .title(title)
+        .text1(body)
+        .icon(&avatar, IconCrop::Circular, "")
+        .show()
+        .is_ok()
+}
+
+#[cfg(not(windows))]
+fn toast_with_avatar(_app: &AppHandle, _title: &str, _body: &str, _icon: Option<String>) -> bool {
+    false
 }
 
 #[tauri::command]

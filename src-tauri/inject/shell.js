@@ -131,7 +131,8 @@
       this.title = String(title);
       this.body = opts.body ? String(opts.body) : "";
       this.onclick = this.onclose = this.onerror = this.onshow = null;
-      invoke("phx_notify", { title: this.title, body: this.body }).catch(() => {});
+      this.icon = opts.icon ? String(opts.icon) : "";
+      invoke("phx_notify", { title: this.title, body: this.body, icon: this.icon || null }).catch(() => {});
     }
     PhxNotification.permission = "granted";
     PhxNotification.requestPermission = (cb) => { cb && cb("granted"); return Promise.resolve("granted"); };
